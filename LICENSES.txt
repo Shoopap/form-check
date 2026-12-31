@@ -2,4 +2,5 @@ Form check uses the work of other people:
 - 3D exercise animations (pics/a-*, pics/c-barbell-*, pics/c-bw-*): SportsReflector, https://sportsreflector.com/animations, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Changed: cropped, made grey, cut to one rep, saved as film strips.
 - Line drawings (pics/d-*): Everkinetic, by Greg Priday, https://github.com/everkinetic/data , CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Changed: colours turned round, two pictures in one file. The changed files have the same licence.
 - Body map (body.js): react-native-body-highlighter 3.2.0 by HichamELBSI, MIT licence. Changed: cut into sections.
+- Voice (voice-*.mp3): made with Kokoro-82M by hexgrad, https://huggingface.co/hexgrad/Kokoro-82M, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
 - Pose model and code (mp/): MediaPipe Tasks Vision by Google, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

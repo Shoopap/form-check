@@ -260,7 +260,7 @@ bend|Abs|Dumbbell Side Bend;Cable Side Bend;45 Degree Side Bend
 pallof|Abs|Pallof Press;Band Pallof Press
 plank|Abs|Plank;Weighted Plank;Side Plank;High Plank;Long-Lever Plank;Reverse Plank
 hollow|Abs|V-Sit Hold;Boat Hold
-none|Abs|Dead Bug[abs];Bird Dog[abs];Flutter Kick[abs];Stomach Vacuum[abs];Hollow Body Rock[abs];Heel Touch[obliques]
+none|Abs|Dead Bug[abs];Bird Dog[abs];Flutter Kick[abs];Stomach Vacuum[deep core];Hollow Body Rock[abs];Heel Touch[obliques]
 power|Full body|Clean;Power Clean;Hang Clean;Hang Power Clean;Clean and Jerk;Clean and Press;Snatch;Power Snatch;Hang Snatch;Push Press;Push Jerk;Split Jerk;High Pull;Thruster;Dumbbell Thruster;Dumbbell Snatch;Kettlebell Clean;Kettlebell Snatch;Kettlebell Clean and Press;Wall Ball;Medicine Ball Slam;Devil Press
 swing|Full body|Kettlebell Swing;One Arm Kettlebell Swing;Dumbbell Swing;American Kettlebell Swing
 updown|Full body|Burpee;Man Maker;Squat Thrust;Turkish Get-up[rise];Sandbag to Shoulder
@@ -283,9 +283,55 @@ none|Arms|Floor Plate-Supported Tricep Extension[triceps]
 none|Legs|Overcoming Isometric Quarter Squat[quads];Zercher Jefferson Curl[hamstrings];Kneeling Glute Hinge Machine[glutes]
 none|Holds and skills|Human Flag[skills];Foam Roller Thoracic Extension[other]
 none|Cardio|Treadmill Walk;Incline Treadmill Walk;Treadmill Run;Outdoor Run;Outdoor Walk;Stationary Bike;Rowing Machine;Elliptical;Stair Climber;Assault Bike;Ski Machine;Swimming
+none|Abs|Abdominal Draw-In[deep core];Abdominal Brace[deep core];90/90 Breathing[deep core];Pelvic Tilt[deep core];Pelvic Floor Hold[deep core];Bear Plank Hold[deep core];Stir the Pot[abs];Body Saw[abs];TRX Knee Tuck[abs];TRX Pike[abs];Side Hip Dip[obliques];Side Plank Reach-Through[obliques];Kettlebell Windmill[obliques]
+plank|Abs|RKC Plank
+press|Shoulders|Bradford Press
+none|Shoulders|Lu Raise[side delts];Around the World[side delts];Dumbbell Scaption[side delts];Crucifix Hold[side delts];Cuban Press[rotator cuff];Plate Steering Wheel[front delts];Kettlebell Halo[front delts];Serratus Punch[serratus];Serratus Wall Slide[serratus];Trap 3 Raise[mid and lower traps]
+pushup|Chest|Push-up Plus
+pulldown|Back|Sagittal Pulldown
+pullup|Back|Sternum Pull Ups
+row|Back|Table Row
+curl|Arms|Recline Curl;Goblet Curl;Cannonball Curl
+skull|Arms|Band Skullcrusher
+none|Arms|Band Finger Extension[forearms];Radial Deviation[forearms];Ulnar Deviation[forearms]
+squat|Legs|Spanish Squat
+none|Legs|Cable Hinge[hamstrings];Sorensen Hold[back];Heel Walk[shins];Toe Walk[calves];Ankle Eversion[shins];Ankle Inversion[shins];Short Foot[shins];Towel Toe Curl[shins];Single Leg Balance[shins]
+none|Glutes and hips|Hip Airplane[glutes];Band Hip External Rotation[glutes];Band Hip Internal Rotation[glutes];Standing Hip Circle[glutes];Hip Hike[glutes];Adductor Squeeze[adductors]
+none|Traps and neck|Supine Chin Raise[neck];Resisted Jaw Opening[neck];Isometric Neck Hold[neck];Band Neck Side Flexion[neck];Neck Rotation[neck]
+none|Athlete|Tuck Jump;Single Leg Hop;Lateral Hop;Hurdle Hop;Snap Down;A-Skip;Butt Kicks;Shuttle Run;Agility Ladder;Crab Walk;Sandbag Carry;Yoke Walk;Atlas Stone;Log Press;Sledgehammer Swing;Medicine Ball Chest Pass;Medicine Ball Overhead Throw
+none|Cardio|Jumping Jacks;Shadow Boxing;Heavy Bag;Hiking;Rucking
+none|Stretches|Doorway Chest Stretch;Lat Stretch;Straight-Bar Prayer Stretch;Overhead Triceps Stretch;Cross-Body Shoulder Stretch;Sleeper Stretch;Band Shoulder Dislocate;Upper Trap Stretch;Wrist Stretch;Cat-Cow;Child's Pose;Cobra Stretch;World's Greatest Stretch;Hip Flexor Stretch;Couch Stretch;Quad Stretch;Hamstring Stretch;Calf Stretch;Groin Stretch;Glute Stretch;Pigeon Stretch;90/90 Hip Switch
 `;
 const TAG = { one: { one: true }, fast: { fast: true }, in: { low: 1 }, back: { low: -1 }, rise: { lowerFirst: false } };
 const CUE = {
+  'Stomach Vacuum': 'Breathe all the way out, pull the navel back to the spine, hold. Dizzy: stop.', 'Abdominal Draw-In': 'On your back, knees bent. Pull the navel in softly and keep breathing.', 'Abdominal Brace': 'Make the whole waist hard, as before a punch. Keep breathing.',
+  '90/90 Breathing': 'Feet on a wall, hips and knees at 90 degrees. Slow breath in through the nose, long breath out, ribs down.', 'Pelvic Tilt': 'Press the low back into the floor or the wall, squeeze the glutes.', 'Pelvic Floor Hold': 'Squeeze as if you stop urine, lift, breathe, let go fully.',
+  'Bear Plank Hold': 'Knees one hand high, back flat, keep breathing.', 'Stir the Pot': 'Forearms on the ball, small slow circles, ribs down.', 'Body Saw': 'Forearm plank, rock back and forward, hips still.',
+  'TRX Knee Tuck': 'Hips level, knees to the chest, slow back.', 'TRX Pike': 'Legs straight, hips up, slow down.', 'Side Hip Dip': 'Side plank: lower the hip, lift it high.',
+  'Side Plank Reach-Through': 'Side plank: reach under you, turn from the ribs.', 'Kettlebell Windmill': 'Eyes on the weight, arm straight up, push the hip out. Light.', 'RKC Plank': 'Pull the elbows to the toes, glutes and abs as hard as you can. 10 to 20 seconds.',
+  'Bradford Press': 'Light. Just over the head, front to back.', 'Lu Raise': 'Arms almost straight, palms turn up, lift all the way overhead. Light.', 'Around the World': 'Palms up, wide circle from the thighs to overhead. Light.',
+  'Dumbbell Scaption': 'Arms 30 degrees in front of the side, thumbs up, to shoulder height.', 'Crucifix Hold': 'Arms straight out at shoulder height, hold.', 'Cuban Press': 'Elbows up, turn the forearms up, then press. Light.',
+  'Plate Steering Wheel': 'Plate at shoulder height, turn it like a wheel.', 'Kettlebell Halo': 'Slow circles around the head, ribs down.', 'Serratus Punch': 'Elbow locked, push the hand to the ceiling, shoulder blade moves only.',
+  'Serratus Wall Slide': 'Forearms on the wall, push the wall away, slide up.', 'Trap 3 Raise': 'Chest down, thumb up, lift the arm in line with your ear. Light.', 'Push-up Plus': 'At the top push the floor away and breathe out.',
+  'Sagittal Pulldown': 'Elbows stay in front, pull them down to the ribs.', 'Sternum Pull Ups': 'Lean back, bring the chest to the bar.', 'Table Row': 'Body straight under a strong table, pull the chest to the edge. Test the table first.',
+  'Recline Curl': 'Lie back on the pad, elbows still, full stretch.', 'Goblet Curl': 'Hold one dumbbell with both hands under the head, elbows still.', 'Cannonball Curl': 'Hold the round part with both hands, elbows still.',
+  'Band Finger Extension': 'Band around the fingers, open the hand wide.', 'Radial Deviation': 'Thumb up, lift the hand toward the thumb.', 'Ulnar Deviation': 'Lift the hand toward the little finger.',
+  'Spanish Squat': 'Strong band behind the knees, sit straight down, shins upright.', 'Cable Hinge': 'Hips back, arms long, stand up with the glutes.', 'Sorensen Hold': 'Body level, look down, hold.',
+  'Heel Walk': 'Toes up all the time, small steps.', 'Toe Walk': 'As high on the toes as you can, small steps.', 'Ankle Eversion': 'Band on the foot, turn the sole outward, slow back.',
+  'Ankle Inversion': 'Band on the foot, turn the sole inward, slow back.', 'Short Foot': 'Lift the arch, toes stay flat.', 'Towel Toe Curl': 'Pull a towel toward you with the toes.',
+  'Single Leg Balance': 'Foot like a tripod, soft knee. Close the eyes to make it harder.', 'Hip Airplane': 'Lean forward on one leg, open and close the hip slowly.', 'Band Hip External Rotation': 'Seated, knee still, foot swings in.',
+  'Band Hip Internal Rotation': 'Seated, knee still, foot swings out.', 'Standing Hip Circle': 'Knee high, big slow circle, body still.', 'Hip Hike': 'Stand on a step, let the free hip drop, lift it.',
+  'Adductor Squeeze': 'Squeeze a ball between the knees, 5 seconds each.', 'Supine Chin Raise': 'On your back, tongue on the roof of the mouth, chin to the chest. Pain or tingling: stop.', 'Resisted Jaw Opening': 'Fist under the chin, open against light pressure. Clicks or pain: stop.',
+  'Isometric Neck Hold': 'Push the head into your hand, medium effort, no movement.', 'Band Neck Side Flexion': 'Ear to the shoulder, slow. Light.', 'Neck Rotation': 'Turn slowly against light pressure.',
+  'Snap Down': 'From tall, drop fast into a quiet landing.', 'Single Leg Hop': 'Land soft and hold.', 'Log Press': 'Roll it up to the chest, then press.',
+  'Atlas Stone': 'Hips back, stone in the lap, then stand.', 'Doorway Chest Stretch': 'Forearm on the frame, step through until you feel the chest.', 'Lat Stretch': 'Hold a post, sit the hips back.',
+  'Straight-Bar Prayer Stretch': 'Kneel, elbows on a bench, hold a bar, sink the chest.', 'Overhead Triceps Stretch': 'Hand behind the neck, push the elbow back.', 'Cross-Body Shoulder Stretch': 'Pull the arm across the chest.',
+  'Sleeper Stretch': 'On your side, press the forearm down gently. No pain in the shoulder.', 'Band Shoulder Dislocate': 'Wide grip, arms straight, over and behind, slow.', 'Upper Trap Stretch': 'Ear to the shoulder, other hand down.',
+  'Wrist Stretch': 'Hands on the floor, lean slowly.', 'Cat-Cow': 'Round the back, then arch it, slow.', 'Child\'s Pose': 'Sit on the heels, reach far.',
+  'Cobra Stretch': 'Hips down, press the chest up.', 'World\'s Greatest Stretch': 'Long lunge, elbow to the floor, then open the arm up.', 'Hip Flexor Stretch': 'Half kneel, squeeze the back glute, move forward.',
+  'Couch Stretch': 'Back shin on the wall, squeeze the glute, stand tall.', 'Quad Stretch': 'Heel to the glute, knees together.', 'Hamstring Stretch': 'Heel on a box, back flat, lean from the hip.',
+  'Calf Stretch': 'Heel down, knee straight. Then the same with a bent knee.', 'Groin Stretch': 'Soles together, sit tall.', 'Glute Stretch': 'Ankle over the knee, pull the leg in.',
+  'Pigeon Stretch': 'Front shin across, back leg long, chest tall.', '90/90 Hip Switch': 'Sit, both knees at 90 degrees, turn from side to side.',
   'Seated Behind-the-Neck Press': 'Only if you can press the hands flat on the wall behind your head without pain. Light, two seconds down.', 'Copenhagen Plank': 'Time each side, then log the seconds.', 'Farmer\'s Carry': 'Stand tall, short steps. Log the weight per hand.',
   'Windshield Wiper': 'Slow side to side, only as far as you control.', 'Handstand Push-up': 'Slow down, soft head touch, legs still.', 'Sissy Squat': 'Hips long, knees travel forward, slow down.',
   'Reverse Nordic Curl': 'Hips long, lean back slowly, push the shins down.', 'Drag Curl': 'Elbows travel back, the bar stays close to the body.', 'Smith Machine Drag Curl': 'Elbows travel back, the bar stays close to the body.', 'Zottman Curl': 'Curl palms up, turn, lower palms down slowly.', 'Cheat Curl': 'Small swing up, three seconds down.',
@@ -293,7 +339,7 @@ const CUE = {
 };
 const free = { pose: false }, lying = names => Object.fromEntries(names.split(';').map(n => [n, free]));
 const EXTRA = {
-  ...lying('Incline Side-Lying Lateral Raise;Leaning Dumbbell Lateral Raise;Landmine Press;Incline Cable Fly;Spider Curl;Lying Cable Curl;Lying Leg Curl;Single Leg Lying Curl;Stability Ball Leg Curl;Slider Leg Curl;Dumbbell Leg Curl;Band Leg Curl;Kneeling Leg Curl;Donkey Calf Raise;Archer Push-up;Commando Pull Ups'),
+  ...lying('Recline Curl;Sagittal Pulldown;Sternum Pull Ups;Bradford Press;Spanish Squat;Incline Side-Lying Lateral Raise;Leaning Dumbbell Lateral Raise;Landmine Press;Incline Cable Fly;Spider Curl;Lying Cable Curl;Lying Leg Curl;Single Leg Lying Curl;Stability Ball Leg Curl;Slider Leg Curl;Dumbbell Leg Curl;Band Leg Curl;Kneeling Leg Curl;Donkey Calf Raise;Archer Push-up;Commando Pull Ups'),
   ...Object.fromEntries(['Dumbbell Fly', 'Incline Dumbbell Fly', 'Decline Dumbbell Fly', 'Ring Fly'].map(n => [n, { ...free, lowerFirst: true, phases: ['top', 'open', 'stretch', 'close'], cue: 'Phone at your feet. Small elbow bend, deep stretch, two seconds down.' }])),
   'Drag Curl': { checks: { drift: [60, 80] } }, 'Smith Machine Drag Curl': { checks: { drift: [60, 80] } }, 'High Cable Curl': { ...free, views: ['front', 'side', 'back'], checks: { drift: null } }, 'Cheat Curl': { checks: { swing: [25, 40] } },
   'Preacher Curl': { hi: ['Full stretch at the bottom', 145, 130] }, 'Reverse Nordic Curl': { ...free, lowerFirst: true, floor: true, hi: null, lo: null, checks: { hips: null }, track: 'sh', phases: ['tall', 'lean back', 'bottom', 'rise'] },
@@ -303,11 +349,11 @@ const EXTRA = {
   'Reverse Crunch': { min: 15, floor: true, hi: null, lo: null }, 'Decline Reverse Crunch': { min: 15, hi: null, lo: null }, 'Bench Leg Pull-In': { hi: ['Legs long at the bottom', 140, 125] }, 'Lying Leg Raise': { floor: true }, 'Stability Ball Pike': { floor: true, lo: null }, 'Ab Coaster': { min: 20, hi: null, lo: null },
   'Dragon Flag': { sig: 'tip', low: -1, lowerFirst: true, min: 20, hi: null, lo: null, floor: true, phases: ['top', 'lower', 'bottom', 'raise'] },
   'Reverse Hyperextension': { lowerFirst: false, track: 'knee', phases: ['hang', 'lift', 'top', 'lower'] }, 'Machine Back Extension': { lowerFirst: false, hi: null, lo: null, phases: ['bent', 'push back', 'long', 'return'] },
-  'Inverted Row': { track: 'sh', ref: 'wr' }, 'TRX Row': { track: 'sh', ref: 'wr' }, 'Ring Row': { track: 'sh', ref: 'wr' },
+  'Inverted Row': { track: 'sh', ref: 'wr' }, 'Table Row': { track: 'sh', ref: 'wr' }, 'TRX Row': { track: 'sh', ref: 'wr' }, 'Ring Row': { track: 'sh', ref: 'wr' },
   'Good Morning': { track: 'sh', ref: 'hip' }, 'Seated Good Morning': { track: 'sh', ref: 'hip', hi: null, lo: null }, 'Band Good Morning': { track: 'sh', ref: 'hip' }, 'Machine Crunch': { min: 15 }, 'Rack Pull': { min: 15 }, 'Block Pull': { min: 15 }, 'Stiff-Leg Rack Pull': { min: 15 },
 };
 const fit = (f, names) => names.split(';').forEach(n => { EXTRA[n] = { ...EXTRA[n], fit: f }; }), ANY = [-999, 999];
-fit({ sh: ANY, high: ANY, low: ANY }, 'Inverted Row;TRX Row;Ring Row'); fit({ high: [-99, 1.2] }, 'Iso-Lateral High Row;High Cable Row'); fit({ sh: [0, 0.35], hand: ANY, tilt: ANY }, 'Machine Dip');
+fit({ sh: ANY, high: ANY, low: ANY }, 'Inverted Row;TRX Row;Ring Row;Table Row'); fit({ high: [-99, 1.2] }, 'Iso-Lateral High Row;High Cable Row'); fit({ sh: [0, 0.35], hand: ANY, tilt: ANY }, 'Machine Dip');
 fit({ high: [0.3, 99], hand: ANY }, 'Overhead Shrug'); fit({ high: [-99, 0.4] }, 'Calf Machine Shrug;Machine Shrug'); fit({ sh: ANY, turn: ANY, hip: ANY, knee: ANY }, 'Reverse Hyperextension'); fit({ legs: ANY }, 'Standing Cable Crunch;Seated Good Morning');
 fit({ sh: [0.08, 99], turn: [8, 999] }, 'Rack Pull;Block Pull;Stiff-Leg Rack Pull'); fit({ apart: ANY }, 'Machine Torso Rotation;Windshield Wiper'); fit({ tilt: ANY }, 'Machine Pullover;Cable Pullover;High Knees;Landmine Squat;Sissy Squat;Band Tricep Kickback;Jackknife Sit-up'); fit({ sh: ANY, hip: ANY }, 'Machine V-Squat;Pendulum Squat;Machine Hip Thrust;Dragon Flag;Stability Ball Pike;Single Leg Box Squat'); fit({ sh: ANY }, 'Machine Crunch;Crunch;V-Up;Toes to Bar;Lateral Step-down');
 export const LIFTS = Object.fromEntries(BASE.map(L => [L.name, L]));
@@ -321,7 +367,8 @@ for (const row of MORE.trim().split('\n')) {
 export const own = ({ name, type, one }) => lift(Object.hasOwn(T, type ?? '') ? type : 'none', name, 'My own lifts', '', { one: !!one, own: true });
 const ALSO = [[/romanian/i, 'rdl'], [/overhead press|shoulder press/i, 'ohp military'], [/machine chest fly/i, 'pec deck butterfly'], [/machine reverse fly/i, 'reverse pec deck rear delt'], [/reverse fly/i, 'rear delt raise'], [/dumbbell/i, 'db'], [/barbell/i, 'bb bar'], [/kettlebell/i, 'kb'],
   [/tricep/i, 'triceps'], [/bicep/i, 'biceps'], [/pushdown/i, 'pressdown'], [/skullcrusher/i, 'lying triceps extension skull crusher'], [/pull ups|pull-up|chin ups/i, 'pullup chinup'], [/push ups|push-up/i, 'pushup'], [/lateral raise/i, 'side raise laterals delt'], [/straight arm/i, 'lat prayer'],
-  [/low-to-high|incline cable/i, 'upper chest'], [/bulgarian/i, 'rear foot elevated rfess'], [/countermovement/i, 'cmj vertical'], [/calf press/i, 'leg press calf'], [/hip thrust/i, 'glute'], [/cable fly|chest fly/i, 'crossover'], [/good morning/i, 'hinge'], [/captain/i, 'roman chair'], [/iso-lateral/i, 'hammer strength mts plate loaded'], [/bayesian/i, 'behind the back curl'], [/meadows|landmine/i, 'long bar'], [/v-squat/i, 'power squat'], [/smith/i, 'multipower']];
+  [/low-to-high|incline cable/i, 'upper chest'], [/bulgarian/i, 'rear foot elevated rfess'], [/countermovement/i, 'cmj vertical'], [/calf press/i, 'leg press calf'], [/hip thrust/i, 'glute'], [/cable fly|chest fly/i, 'crossover'], [/good morning/i, 'hinge'], [/captain/i, 'roman chair'], [/iso-lateral/i, 'hammer strength mts plate loaded'], [/bayesian/i, 'behind the back curl'], [/meadows|landmine/i, 'long bar'], [/v-squat/i, 'power squat'], [/smith/i, 'multipower'],
+  [/vacuum|draw-in|abdominal brace|dead bug/i, 'tva transverse abdominis inner corset inner core deep abs waist'], [/90\/90 breathing/i, 'diaphragm'], [/pelvic floor/i, 'kegel'], [/pelvic tilt/i, 'pelvic tuck'], [/lateral walk/i, 'monster walk'], [/bicycle crunch/i, 'air bike'], [/stretch|cat-cow|child|dislocate|hip switch/i, 'stretch mobility warm up'], [/ankle|short foot|toe curl|heel walk|toe walk|balance/i, 'foot feet ankle'], [/hip hike/i, 'pelvic drop'], [/snap down/i, 'landing']];
 const plain = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const hay = L => L.hay ??= ' ' + plain([L.name, L.group, L.muscle, L.label, ...ALSO.filter(([r]) => r.test(L.name)).map(a => a[1])].join(' '));
 export function find(query, list = Object.values(LIFTS)) {

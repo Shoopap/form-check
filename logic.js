@@ -1,7 +1,7 @@
 import { LIFTS, LEFT, CM, PAIR, SPOT } from './lifts.js';
 export { LIFTS };
 export const IDX = { nose: [0, 0], ear: [7, 8], idx: [19, 20], sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], knee: [25, 26], ank: [27, 28], heel: [29, 30], toe: [31, 32] };
-export const JOINT = { nose: 'face', ear: 'head', idx: 'fingers', sh: 'shoulder', el: 'elbow', wr: 'hand', hip: 'hip', knee: 'knee', ank: 'ankle', heel: 'heel', toe: 'foot' };
+export const JOINT = { nose: 'face', ear: 'head', idx: 'fingertip', sh: 'shoulder', el: 'elbow', wr: 'hand', hip: 'hip', knee: 'knee', ank: 'ankle', heel: 'heel', toe: 'foot' };
 export const cameraHint = L => { const [near, far, where, show, side] = SPOT(L); return `Put the phone ${side ?? { side: 'at your side, a little to the front', front: 'in front of you', back: 'behind you' }[L.views[0]]}, ${near} to ${far} feet away, ${where}. ${show}`; };
 
 export function angle(a, b, c) {
@@ -166,7 +166,7 @@ export function metrics(frames, key, heightCm, only = null) {
       arm: fromDown(P('sh', side, i), P('el', side, i)), lean: Math.atan2(sh.x - hip.x, hip.y - sh.y) * 180 / Math.PI, thigh: fromDown(P('hip', side, i), P('knee', side, i)),
       hx: hip.x * cm, hy: hip.y * cm, sx: (sh.x - ank.x) * cm, ahead: (sh.x - P('wr', side, i).x) * Math.sign(sh.x - ank.x) * cm,
       bent: mean(use.map(s => at.hip(s, i))), feetUp: (hip.y - ank.y) * cm, shUp: (hip.y - sh.y) * cm, hipHand: (wr.y - hip.y) * cm, shAnk: (ank.y - sh.y) * cm, handAnk: (wr.y - ank.y) * cm,
-      upper: mean(use.map(x => at.abduct(x, i))), handUp: (sh.y - hand.y) / torso, handH: hand.y / torso, shH: sh.y / torso, hipH: hip.y / torso, legsH: (ank.y - hip.y) / torso, apart: dist(P('wr', 0, i), P('wr', 1, i)) / torso,
+      upper: mean(use.map(x => at.abduct(x, i))), handUp: (sh.y - hand.y) / torso, handH: hand.y / torso, shH: sh.y / torso, hipH: hip.y / torso, shX: sh.x / torso, hipX: hip.x / torso, legsH: (ank.y - hip.y) / torso, apart: dist(P('wr', 0, i), P('wr', 1, i)) / torso,
       height: (P(L.ref, side, i).y - P(L.track, side, i).y) * cm, up: -P(L.track, side, i).y * cm / 100,
       body: -(sh.y + hip.y) / 2 * cm, foot: -Math.max(P('toe', 0, i).y, P('toe', 1, i).y) * cm, over: (sh.y - P('wr', side, i).y) * cm,
     };
@@ -186,7 +186,7 @@ export function metrics(frames, key, heightCm, only = null) {
   return { t, side, use, both, view, wide, cm, m, sig: m.sig, badView: wrong };
 }
 
-const CHECK = {
+export const CHECK = {
   ceiling: ['Not above shoulder', '°', 'hi', 0, 'Stop at shoulder height'], swing: ['No torso swing', '°', 'swing', 0, 'Keep your body still'],
   drift: ['Elbow stays in place', '°', 'drift', 0, 'Keep your elbow still'], hips: ['Hips still', 'cm', 'hips', 0, 'Keep your hips still'],
   path: ['Shoulders stay over the feet', 'cm', 'path', 0, 'Stay balanced over mid-foot'], soft: ['Elbow only slightly bent', '°', 'soft', 1, 'Do not bend the elbows'],
@@ -219,7 +219,7 @@ export const FIT = {
   twist: { apart: [0, 0.75], sh: [0, 0.8], high: [-M, 0.9], knee: [0, 60] }, bend: { knee: [0, 35], hip: [0, 0.3], elbow: [0, 50] }, pallof: { ...still, tilt: [0, 45], high: [-M, 0.4], low: [-1.1, M], hand: [0, 0.5] },
   neck: { sh: [0, 0.2], elbow: [0, 45], knee: [0, 35] }, wrist: { elbow: [0, 40], arm: [0, 35], sh: [0, 0.2] }, swing: { turn: [15, M * 2], hand: [0.4, M] }, climber: { tilt: [30, M * 2] }, updown: { sh: [0.35, M] },
 };
-const ODD = {
+export const ODD = {
   apart: ['', 'your hands are not together'],
   tilt: ['your body is too upright', 'your body is bent over or lying down'], turn: ['your body does not bend forward', ''], high: ['your hands stay too low', 'your hands go too high'], low: ['your hands start too low', 'your hands do not come down'],
   hand: ['your hands hardly move up or down', 'your hands move up and down too much'], sh: ['your body does not go up and down', 'your whole body goes up and down'], hip: ['your hips do not go up and down', 'your hips go up and down too much'],
@@ -277,8 +277,16 @@ function count(frames, key, heightCm, done, loose, only) {
     const odd = R.reps.map(r => !!r.why);
     for (const [k, r] of R.reps.entries()) if (r.why) { if (k && k + 1 < odd.length && !odd[k - 1] && !odd[k + 1] && like(r.f.rom, rom) && like(r.ecc.secs + r.con.secs, secs)) { r.why = ''; r.gap = true; } else R.off.push(r); }
     R.reps = R.reps.filter(r => !r.why);
+    const run = (k, a, b) => sway(m[k].slice(a, b + 1)), goes = r => Math.min(run('shX', r.w0, r.w1), run('hipX', r.w0, r.w1)), n = R.reps.length, no = R.off.length;
+    if (n && !/walking/i.test(L.name)) {
+      const core = n > 3 ? R.reps.slice(1, -1) : R.reps, far = run('hipX', core[0].w0, core.at(-1).w1);
+      const among = R.off.filter(r => r.w0 > R.reps[0].w0 && r.w0 < R.reps.at(-1).w0).length;
+      const roams = far > 1.5 || (far > 0.9 && (quant(R.reps.map(goes), 0.5) > 0.12 || among > n));
+      if (roams || (done && among >= 3 && among > n)) { R.reps.forEach(r => { r.why = roams ? 'you walk or move around in the picture' : 'most movements in this video are something else'; }); R.off = [...R.off, ...R.reps].sort((a, b) => a.w0 - b.w0); if (roams) R.off.push(R.off.splice(R.off.findIndex(r => r.why.startsWith('you walk')), 1)[0]); R.reps = []; }
+    }
   }
-  R.odd = loose;
+  R.doubt = !loose && done && R.off.length >= 4 && R.off.length > R.reps.length && R.reps.length > 0;
+  R.odd = loose || R.doubt;
   const mid = f => quant(R.reps.map(f), 0.5), rom = mid(r => r.f.rom), secs = mid(r => r.ecc.secs + r.con.secs);
   R.reps = R.reps.filter(r => r.f.rom >= (L.partials ? 0.3 : loose ? 0.4 : 0.65) * rom && r.ecc.secs + r.con.secs >= 0.4 * secs);
   const sure = R.reps.filter(r => !r.gap), base = sure.length > 1 ? sure : R.reps, mid2 = f => quant(base.map(f), 0.5), rom2 = mid2(r => r.f.rom), secs2 = mid2(r => r.ecc.secs + r.con.secs);
@@ -419,7 +427,7 @@ export function summary(R) {
   const S = good.map(r => score(r) ?? 0), bad = faults(R.reps), v = good.map(r => r.f.speed);
   const start = top(v.slice(0, 3));
   return {
-    kind: 'reps', reps: R.reps.length, scored: good.length, tally: !!good[0].tally, avg: Math.round(mean(S)), badView: R.badView, odd: R.odd,
+    kind: 'reps', reps: R.reps.length, scored: good.length, tally: !!good[0].tally, avg: Math.round(mean(S)), badView: R.badView, odd: R.odd, doubt: R.doubt,
     best: R.reps.indexOf(good[S.indexOf(top(S))]) + 1, worstRep: R.reps.indexOf(good[S.indexOf(low(S))]) + 1,
     clean: good.length === R.reps.length && !R.badView && !R.odd && good.every(r => r.checks.every(c => c.st === 'ok')), fix: R.odd ? '' : bad[0]?.cue ?? '', fixReps: bad[0]?.n ?? 0, fixId: bad[0]?.id ?? '', next: R.odd ? '' : bad[1]?.cue ?? '',
     lower: avg('ecc'), lift: avg('con'), hi: avg('hi'), lo: avg('lo'), rom: avg('rom'),

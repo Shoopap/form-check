@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <title>Form check</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.png">
-<meta name="description" content="A gym helper for the phone. It films a set, counts the reps, checks the form from the joint angles and keeps a training log. It shows a moving picture and cues for 653 exercises, a muscle map, a rest timer and workout lists, and people can make their own workouts.">
+<meta name="apple-mobile-web-app-title" content="Form check">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="A gym helper for the phone. It films a set, counts the reps, checks the form from the joint angles and keeps a training log. It shows a moving picture and cues for 754 exercises, a muscle map, a rest timer and workout lists, and people can make their own workouts.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0b14">
 <style>
+  .app, .app body { overscroll-behavior: none; } .app button, .app summary, .app label, .app nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :root { color-scheme: dark; --bg: #0d0b14; --panel: #262236; --box: #3b3650; --line: #5a5470; --mute: #bdb7d0; --cy: #19dcef; --ok: #b5ec2e; --warn: #f5a623; --bad: #ff5c9c; --lav: #c3b3fa; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: #fff; font: 16px/1.4 system-ui, sans-serif; }
@@ -90,7 +94,8 @@
   #zoom { display: flex; gap: 8px; margin: 8px 0; } #zoom figure { flex: 1; min-width: 0; margin: 0; } #zoom figcaption { text-align: center; font-size: 13px; color: var(--mute); } #zoom svg { display: block; width: 100%; height: auto; max-height: 230px; touch-action: manipulation; } #zoom path:not(.mine) { opacity: .3; } #zoom .mine { stroke-width: 1; } #zoom .sel { stroke-width: 4; } #zoom text { fill: #fff; stroke: #0d0b14; paint-order: stroke; pointer-events: none; }
   .secs button { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) 72px 74px; gap: 8px; align-items: center; text-align: left; min-height: 46px; margin: 0; border: 0; border-radius: 8px; background: none; padding: 4px 6px; font-size: 15px; line-height: 1.2; } .secs [aria-pressed="true"] { background: var(--box); } .secs .num:last-child { text-align: right; white-space: nowrap; } .secs .bar i { background: var(--c, var(--cy)); }
   #sec { border-left: 4px solid var(--cy); padding: 2px 0 2px 12px; margin: 10px 0; } #sec ul { margin: 0; padding-left: 18px; list-style: disc; } #sec li { display: list-item; padding: 3px 0; } #lift1 { display: flex; gap: 10px; align-items: center; margin: 8px 0; } #lift1 svg { flex: 0 0 74px; height: auto; } #lift1 p { margin: 0 0 6px; font-size: 15px; } #lift1 i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-  #modes button { flex: 1 0 auto; min-width: 0; padding: 0 6px; font-size: 15px; } #modes { gap: 5px; } #modes [aria-pressed="true"] { background: var(--cy); color: #06121a; font-weight: 700; } .key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--mute); margin: 6px 0; } .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #modes button { min-width: 0; padding: 0 4px; font-size: 15px; } #modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } #modes [aria-pressed="true"] { background: var(--cy); color: #06121a; font-weight: 700; } .key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--mute); margin: 6px 0; } .key b { flex: 1 0 100%; color: #fff; font-weight: 600; } .key .scale { flex: 1 0 100%; } .key .scale i { display: block; width: 100%; height: 12px; border-radius: 4px; margin: 0; } .key .scale p { display: flex; justify-content: space-between; margin: 2px 0 0; } #best h2 { margin: 10px 0 4px; } #best h2:first-child { margin-top: 0; }
+  .key > span i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   button.mus { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; min-height: 44px; } button.mus[aria-pressed="true"] { background: var(--panel); }
   .th { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; object-position: 0 0; border-radius: 8px; background: #222; } .pick .th + span { flex: 1; min-width: 0; }
   #demo { margin: 8px 0 4px; } #demo button { display: flex; gap: 4px; justify-content: center; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; } #demo i { display: block; flex: 0 1 240px; aspect-ratio: 1; border-radius: 12px; background-size: calc(var(--n) * 100%) 100%; animation: film var(--t) steps(var(--n), jump-none) infinite alternate; } #demo .loop { animation-direction: normal; } #demo .end { display: none; } #demo .still i { animation: none; } #demo .still .end { display: block; background-position: var(--e) 0; } #demo figcaption { color: var(--mute); font-size: 13px; margin-top: 4px; }
@@ -187,7 +192,9 @@
         <div class="chips" id="spans" role="group" aria-label="Time"></div>
         <div id="fig" class="man"></div>
         <div class="key" id="key"></div>
+        <div class="row" id="whom" hidden style="flex-wrap:wrap"><label class="field" style="flex:1 0 40%">Compare with<select id="sex"><option value="">Choose</option><option value="men">Men</option><option value="women">Women</option></select></label><label class="field" style="flex:1 0 40%">Age<input id="age" type="number" inputmode="numeric" min="16" max="90" step="1"></label><label class="field" style="flex:1 0 40%">Height (in)<input id="tall1" type="number" inputmode="decimal" min="48" max="90" step="0.1"></label><label class="field" style="flex:1 0 40%">Body weight (lb)<input id="kg1" type="number" inputmode="decimal" min="77" max="440" step="0.1"></label></div>
         <p id="miss" class="note"></p>
+        <section id="best" class="panel" hidden></section>
         <section id="part" class="panel" aria-live="polite"></section>
       </div>
       <div data-part="body/week" class="off"><p class="note">Sets in the last 7 days. The white line is the start of the range.</p><div id="week"></div></div>
@@ -200,13 +207,15 @@
       <div data-part="settings/set">
       <div class="row" style="flex-wrap:wrap" id="opts">
         <label class="field">Height (in)<input id="height" type="number" inputmode="decimal" step="0.1" min="48" max="90" placeholder="68"></label>
-        <label class="field">Voice<select id="voice"><option value="coach">Count and cues</option><option value="count">Count only</option><option value="off">Off</option></select></label>
-        <label class="field">Voice sound<select id="tone"><option value="">Softest on this phone</option></select></label>
+        <label class="field">Voice<select id="voice"><option value="coach">Count and cues</option><option value="count">Count only</option><option value="beep">Soft sounds, no words</option><option value="off">Off</option></select></label>
+        <label class="field">Voice sound<select id="tone"><option value="">Natural voice, woman</option><option value="man">Natural voice, man</option><option value="phone">The phone's own voice</option></select></label>
         <button id="hear" style="flex:1 0 100%">Hear the voice</button>
+        <label class="field" style="flex:1 0 100%">iPhone on silent<select id="loud"><option value="">No voice, my music keeps playing</option><option value="1">Voice also on silent, my music stops</option></select></label>
+        <p class="note" style="flex:1 0 100%">No sound? Turn silent mode off, or choose "Voice also on silent". An iPhone does not allow both. Also turn the volume up.</p>
         <label class="field">Camera<select id="cam"><option value="wide">Back, 0.5x if the phone has it</option><option value="environment">Back, 1x</option><option value="user">Front</option></select></label>
         <label class="field">Rest timer<select id="pause"><option value="auto">On</option><option value="off">Off</option></select></label>
         <label class="field">Weaker side goes first<select id="weak"><option value="none">No difference</option><option value="left">Left</option><option value="right">Right</option></select></label>
-        <label class="field">Train big lifts for<select id="aim"><option value="size">Muscle size</option><option value="strength">Strength</option></select></label>
+        <label class="field">Train big lifts for<select id="aim"><option value="size">Muscle size and looks</option><option value="strength">Strength</option></select></label>
       </div>
       <details id="lens"><summary>Your bone lengths (optional)</summary><p class="note">They make centimetres and speeds more accurate: jump height, hip movement, bar speed. They do not change angles or the rep count. Measure in inches, standing. Empty = estimated from your height.</p>
         <div class="row" style="flex-wrap:wrap"><label class="field" style="flex:1 0 40%">Shoulder bone to elbow<input id="larm" type="number" inputmode="decimal" min="7" max="20" step="0.1"></label><label class="field" style="flex:1 0 40%">Shoulder bone to hip bone<input id="ltorso" type="number" inputmode="decimal" min="12" max="30" step="0.1"></label><label class="field" style="flex:1 0 40%">Hip bone to knee<input id="lthigh" type="number" inputmode="decimal" min="10" max="26" step="0.1"></label></div></details>
@@ -266,6 +275,8 @@ import { DOSE, TIPS, SUGGEST, NOTES, RANGES, READ } from './gear.js';
 import { options, differs, tidyGear, prune, gearText, tune, kitOf } from './setup.js';
 import { FRONT, BACK } from './body.js';
 import { SECTIONS, parentOf, nameOf, partsOf, works, listOf } from './muscles.js';
+import { clips } from './voice.js';
+import { level, ready as fits, rowOf, word, EXTRA } from './level.js';
 import { eyes, choose as onePerson, place } from './track.js';
 import { LIFTS, IDX, BIG, keep, analyze, effort, score, phase, summary, ready, cameraHint, perArm } from './logic.js';
 const LIB = './mp/', MODEL = './mp/pose_landmarker_full.bin';
@@ -291,12 +302,26 @@ function tones() {
 }
 function fillTones() {
   const a = tones(), want = local.get('tone', ''), seen = new Set(), o = a.filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI));
-  $('tone').replaceChildren(new Option('Softest on this phone', ''), ...o.map(v => new Option(`${v.name} (${v.lang.replace('_', '-')})`, v.voiceURI))); $('tone').value = want; if ($('tone').selectedIndex < 0) $('tone').value = '';
+  $('tone').replaceChildren(new Option('Natural voice, woman', ''), new Option('Natural voice, man', 'man'), new Option("The phone's own voice, softest", 'phone'), ...o.map(v => new Option(`${v.name} (${v.lang.replace('_', '-')})`, v.voiceURI))); $('tone').value = want; if ($('tone').selectedIndex < 0) $('tone').value = '';
 }
 function say(text, kind = 'guide') {
-  if ($('voice').value === 'off' || (kind === 'cue' && $('voice').value !== 'coach') || !text) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); const a = tones(), v = a.find(x => x.voiceURI === local.get('tone')) ?? a[0]; if (v) u.voice = v; u.lang = v?.lang.replace('_', '-') ?? 'en-US'; u.rate = .95; u.pitch = 1.1; u.volume = .8; speechSynthesis.speak(u); } catch {}
+  const how1 = $('voice').value; if (how1 === 'off' || (kind === 'cue' && !['coach', 'beep'].includes(how1)) || !text) return;
+  hush(); if (how1 === 'beep') return beep(/^\d+$/.test(text) ? [660] : [520, 660]);
+  const w = { '': 'woman', man: 'man' }[local.get('tone', '')]; if (!w) return speak(text); const me = turn1; talk(text, w).catch(() => { if (me === turn1) speak(text); });
 }
+function speak(text) { try { const u = new SpeechSynthesisUtterance(text), a = tones(), v = a.find(x => x.voiceURI === local.get('tone')) ?? a[0]; if (v) u.voice = v; u.lang = v?.lang.replace('_', '-') ?? 'en-US'; u.rate = .95; u.pitch = 1.1; u.volume = .8; speechSynthesis.speak(u); } catch {} }
+let audio1 = null, turn1 = 0, live1 = []; const tapes = {};
+function sound() { audio1 ??= new (window.AudioContext ?? window.webkitAudioContext)(); try { if (navigator.audioSession) navigator.audioSession.type = local.get('loud', '') ? 'playback' : 'ambient'; } catch {} if (audio1.state !== 'running') audio1.resume().catch(() => {}); return audio1; }
+document.addEventListener('click', () => { if (audio1 && audio1.state !== 'running') sound(); }, true);
+function hush() { turn1++; for (const x of live1) try { x.stop(); } catch {} live1 = []; try { speechSynthesis.cancel(); } catch {} }
+const tape = w => tapes[w] ??= (async () => { const [{ CLIPS, BYTES }, r] = await Promise.all([import('./voices.js'), fetch(`voice-${w}.mp3`)]); if (!r.ok) throw new Error('no voice'); const all = await r.arrayBuffer(), at = new Map(); let n = 0; CLIPS.forEach((k, i) => at.set(k, [n, n += BYTES[w][i]])); if (n !== all.byteLength) throw new Error('voice file does not match'); return { all, at, done: new Map() }; })().catch(e => { delete tapes[w]; throw e; });
+async function talk(text, w) {
+  const c = sound(), me = turn1; if (c.state !== 'running') { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 500))]); if (c.state !== 'running') throw new Error('sound is blocked'); }
+  const t = await tape(w), a = await Promise.all(clips(text, k => t.at.has(k)).out.map(k => { if (!t.done.has(k)) t.done.set(k, c.decodeAudioData(t.all.slice(...t.at.get(k))).catch(e => { t.done.delete(k); throw e; })); return t.done.get(k); }));
+  if (me !== turn1) return; if (!a.length || c.state !== 'running') throw new Error('nothing to play'); let at = c.currentTime + .02; for (const b of a) { const x = c.createBufferSource(); x.buffer = b; x.connect(c.destination); x.start(at); at += b.duration + .03; live1.push(x); }
+}
+function beep(notes) { try { const c = sound(); if (c.state !== 'running' && c.currentTime > 0) return; notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .02 + i * .16; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .16); live1.push(o); }); } catch {} }
+setTimeout(() => { const w = { '': 'woman', man: 'man' }[local.get('tone', '')]; if (w && !['off', 'beep'].includes($('voice').value)) tape(w).catch(() => {}); }, 1500);
 
 function adopt(o) { if (o?.gone || (o?.kind && o.kind !== 'lift')) return ''; const name = clean(o?.name); if (name && name !== '__proto__' && (!Object.hasOwn(LIFTS, name) || (o.type && LIFTS[name].own && LIFTS[name].type === 'none'))) LIFTS[name] = own({ name, type: o.type, one: o.one }); return name; }
 const usedBy = n => sets.some(s => s.exercise === n) || mine.some(m => m.kind === 'work' && !m.gone && m.rows.some(q => q.n === n)) || Object.values(plan).some(d => d.rows.some(q => q[0] === n));
@@ -353,7 +378,7 @@ function takeDiary(z) {
 }
 
 const readSets = () => { const a = local.get('sets', []); return (Array.isArray(a) ? a : []).map(tidy).filter(x => x?.id); };
-const SYNCED = ['height', 'weak', 'aim', 'larm', 'ltorso', 'lthigh'];
+const SYNCED = ['height', 'weak', 'aim', 'sex', 'age', 'larm', 'ltorso', 'lthigh'];
 const SIZES = { weight: ['Body weight', 'lb', 'In the morning, after the toilet, before food.'], waist: ['Waist', 'in', 'Level with the navel, relaxed, normal breath out.'], chest: ['Chest', 'in', 'Around the fullest part, under the armpits, arms down, normal breath.'], shoulders: ['Around both shoulders', 'in', 'Around the widest part of the shoulders, arms down.'], bone: ['Shoulder width, bone to bone', 'in', 'Across the back from one shoulder bone to the other. A second person helps.'], delts: ['Outer delts, straight across', 'in', 'Back to a wall, relaxed, a flat book at each side, measure between the books.'], ribs: ['Around the ribs', 'in', 'At the same height each time: 4 in above the navel.'], hips: ['Hips', 'in', 'Around the widest part.'], neck: ['Neck', 'in', 'Under the Adam\'s apple, relaxed.'], arm: ['Upper arm, flexed', 'in', 'Around the highest point of the biceps, arm flexed, not pumped.', 1], forearm: ['Forearm', 'in', 'Around the widest part, fist closed.', 1], thigh: ['Thigh', 'in', 'Around the widest part, standing, relaxed.', 1], calf: ['Calf', 'in', 'Around the widest part, standing.', 1] };
 let openId = '', facts = { dose: { ...DOSE }, tips: { ...TIPS }, suggest: { ...SUGGEST }, notes: { ...NOTES }, read: READ }, filed = [], me1 = { gears: {}, full: {}, opts: {}, t: {}, up: 1 };
 let gone = local.get('gone', []), sets = readSets(), mine = local.get('own', []), plan = PLAN, cues = { ...CUES }, diary = {}, db, home, pushing = false, again = false, kept = local.set('probe', 1);
@@ -408,7 +433,7 @@ const connect = () => linking ??= link().finally(() => { linking = null; });
 async function link() { note(kept ? `${sets.length} ${sets.length === 1 ? 'set' : 'sets'} saved in this browser. Nobody else can see them.` : 'This browser blocks storage. Use "Copy" after each set.'); }
 async function push() { connect(); }
 if (!local.get('cam05')) { local.set('cam05', 1); if (local.get('cam') === 'environment') local.set('cam', 'wide'); if (local.get('back') === 'environment') local.set('back', 'wide'); }
-const OPTS = ['height', 'cam', 'voice', 'pause', 'weak', 'aim', 'larm', 'ltorso', 'lthigh'];
+const OPTS = ['height', 'cam', 'voice', 'pause', 'weak', 'aim', 'sex', 'age', 'larm', 'ltorso', 'lthigh'];
 for (const id of OPTS) { const s = local.get(id); if (s) $(id).value = s; if (!$(id).value && $(id).options) $(id).selectedIndex = 0; }
 $('lift').value = Object.hasOwn(LIFTS, local.get('lift', '')) ? local.get('lift') : 'Cable Lateral Raise';
 let today = local.get('day', '');
@@ -434,10 +459,12 @@ function hint(fill) {
   if (fill || (!$('weight').value && !typed && !$('weight').matches(':focus'))) { $('weight').value = p?.weight || newest?.sets[0][0] || ''; typed = false; }
 }
 fillTones(); try { speechSynthesis.addEventListener('voiceschanged', fillTones); } catch {}
-$('tone').onfocus = () => { if ($('tone').options.length < 2) fillTones(); };
-const hear1 = () => { const v = $('voice').value; $('voice').value = 'coach'; say('Eight. Nine. Ten. Nice work.'); $('voice').value = v; };
-$('tone').onchange = () => { local.set('tone', $('tone').value); hear1(); }; $('hear').onclick = () => { fillTones(); hear1(); };
-for (const id of OPTS) $(id).onchange = () => { if (!$(id).checkValidity()) return $(id).reportValidity(); local.set(id, $(id).value); if (SYNCED.includes(id)) { me1.opts[id] = $(id).value; keepMe('opts/' + id); } if (id === 'pause') rest(0); if (id === 'voice') try { speechSynthesis.cancel(); } catch {} hint(); };
+$('tone').onfocus = () => { if ($('tone').options.length < 4) fillTones(); };
+const hear1 = () => { const v = $('voice').value; if (v !== 'beep') $('voice').value = 'coach'; say('8. 9. 10. Nice work.'); $('voice').value = v; };
+$('tone').onchange = () => { local.set('tone', $('tone').value); hear1(); }; $('loud').value = local.get('loud', ''); $('loud').onchange = () => { local.set('loud', $('loud').value); hear1(); }; $('hear').onclick = () => { fillTones(); hear1(); };
+for (const id of OPTS) $(id).onchange = () => { if (!$(id).checkValidity()) return $(id).reportValidity(); local.set(id, $(id).value); if (SYNCED.includes(id)) { me1.opts[id] = $(id).value; keepMe('opts/' + id); } if (id === 'pause') rest(0); if (id === 'voice') hush(); hint(); if (['sex', 'age', 'height'].includes(id)) body(); };
+$('tall1').onchange = () => { if (!$('tall1').checkValidity()) return $('tall1').reportValidity(); $('height').value = $('tall1').value; $('height').onchange(); };
+$('kg1').onchange = () => { const x = $('kg1'), n = +x.value; if (!x.checkValidity()) return x.reportValidity(); if (n > 0) mark({ id: `size-${now()}-weight`, kind: 'size', k: 'weight', v: n, side: '', date: now(), up: 0 }); };
 const PROOF = { clips: 'Count tested on videos of real people.', model: 'Count tested on 3D figures only, not on real people.', none: 'Count not tested on video yet: check it and correct it.' };
 let shown1 = '', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const thumb = n => Object.hasOwn(PICS, n) ? `<img class="th" src="pics/${PICS[n].file}.webp" loading="lazy" decoding="async" alt="">` : '';
@@ -449,7 +476,7 @@ function how(L) {
   const c = Object.hasOwn(cues, L.name) ? cues[L.name] : null, arm = L.cue.includes(LEFT) && weak() !== 'none' && !(weak() === 'left' && /left (arm|first)/i.test(JSON.stringify(c))) ? [weak() === 'left' ? 'Left arm first; the right matches its reps.' : 'Right arm first; the left matches its reps.'] : [], doing = [...(c?.do?.length ? c.do : [L.cue]), ...arm], tag = c && c.do?.length ? 'ol' : 'ul';
   const part = (title, a, t = 'ul') => a?.length ? `${title ? `<h3>${title}</h3>` : ''}<${t}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</${t}>` : '';
   const own2 = L.own && mine.find(m => !m.kind && !m.gone && m.name === L.name), g = gearOf(L.name), hits = tipsFor(L, g).filter((t, i, a) => t.dim === 'care' || (t.hit && a.findIndex(x => x.hit && x.dim === t.dim) === i)), isBad = t => ['avoid', 'care'].includes(t.verdict), bad = hits.filter(isBad).map(t => t.tip).filter(Boolean), good = hits.filter(t => !isBad(t)).map(t => t.tip).filter(Boolean).slice(0, 4), d = facts.dose[L.name] ?? [];
-  const w = works(L, g), main1 = listOf(w, 1), help1 = listOf(w, 0.5), say2 = a => a.map(p => nameOf(p).replace(/ \(.*/, '').toLowerCase()).join(', '), fig = main1.length + help1.length ? `<div id="lift1" class="man">${figure(p => w[p] === 1 ? RAMP[3] : w[p] ? RAMP[1] : RAMP[0])}<div>${main1.length ? `<p><i style="background:${RAMP[3]}"></i><b>Main:</b> ${esc(say2(main1))}</p>` : ''}${help1.length ? `<p><i style="background:${RAMP[1]}"></i><b>Helps:</b> ${esc(say2(help1))}</p>` : ''}</div></div>` : '';
+  const w = works(L, g), main1 = listOf(w, 1), help1 = listOf(w, 0.5), say2 = a => a.map(p => nameOf(p).replace(/ \(.*/, '').toLowerCase()).join(', '), fig = main1.length + help1.length ? `<div id="lift1" class="man">${figure(p => w[p] === 1 ? TEAL[2] : w[p] ? TEAL[0] : NONE)}<div>${main1.length ? `<p><i style="background:${TEAL[2]}"></i><b>Main:</b> ${esc(say2(main1))}</p>` : ''}${help1.length ? `<p><i style="background:${TEAL[0]}"></i><b>Helps:</b> ${esc(say2(help1))}</p>` : ''}</div></div>` : '';
   const html = `<h1>How to do it</h1>${demo(L.name)}${bad.length ? `<div class="warn">${part('Check your setup', bad)}</div>` : ''}${part('', doing, tag)}<details><summary>Full guide</summary>${part('Set up', c?.setup)}${part('For your setup', good)}${part('Feel', c?.feel ? [c.feel] : [])}${part('Do not', c?.avoid)}${fig}${c?.more?.length ? `<details><summary>${c.more.length} more ${c.more.length > 1 ? 'tips' : 'tip'}</summary>${part('Try one at a time', c.more)}</details>` : ''}${d.length ? `<details><summary>All sets and reps on file (${d.length})</summary><ul>${d.map(x => `<li><b>${esc(doseText(x))}</b> ${esc(x.why ?? '')}${x.when ? ` <span class="note">${esc(x.when)}.</span>` : ''} <span class="note">${FROM[x.from]}${x.tier ? `, evidence ${esc(x.tier)}` : ''}</span></li>`).join('')}</ul><p class="note">Evidence: A = many trials, B = one or a few trials, C = muscle-activity or short studies, D = coach or creator.</p></details>` : ''}${c ? '' : '<p class="note">A general cue for this kind of exercise.</p>'}<button id="copynote" style="width:100%;margin-top:10px">Copy notes</button>${own2 ? usedBy(L.name) ? '<p class="note">You made this exercise. It has saved sets or a place in a workout, so it stays.</p>' : '<button id="drop" class="del" style="width:100%;margin-top:8px">Delete this exercise</button>' : ''}</details>`;
   if (shown1 !== html) $('how').innerHTML = shown1 = html;
   if ($('drop')) $('drop').onclick = e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete it'; return; } Object.assign(own2, { gone: 1, up: 0, t: Date.now() }); keepOwn(); drop1(L.name); push(); };
@@ -621,11 +648,12 @@ function progress() {
   $('right').textContent = cam.length ? `You corrected the count in ${wrong} of ${cam.length} filmed sets.` : '';
 }
 
-const MODES = { work: 'Worked', sets: 'Goal', rest: 'Rest', power: 'Strength', feel: 'Sore' }, SPANS = { 1: 'Last workout', 7: '7 days', 28: '4 weeks' };
+const MODES = { work: 'Worked', sets: 'Goal', rest: 'Rest', level: 'Level', power: 'Progress', feel: 'Sore' }, SPANS = { 1: 'Last workout', 7: '7 days', 28: '4 weeks' };
 let look = local.get('look', 'work'), part1 = local.get('part', 'side delts'), sec1 = '', span = local.get('span', 0);
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return day(d); }, days2 = d => Math.round((Date.parse(now()) - Date.parse(d)) / 864e5);
 function curve(name) { const by = new Map(Object.hasOwn(diary.lifts ?? {}, name) ? diary.lifts[name].trend : []); for (const s of likeNow(name)) if (s.kind === 'reps') { const x = est(s.weight, s.reps); if (x) by.set(s.date, Math.max(by.get(s.date) ?? 0, x)); } return [...by].sort((a, b) => a[0] < b[0] ? -1 : 1); }
-function change(name) { const c = curve(name).filter(q => q[0] >= ago(56)).map(q => q[1]); return c.length < 4 ? null : 100 * (Math.max(...c.slice(-2)) / Math.max(...c.slice(0, 2)) - 1); }
+const weeks1 = c => [8, 16].find(w => { const x = c.filter(q => q[0] >= ago(7 * w)); return x.length >= 4 && days2(x[0][0]) - days2(x.at(-1)[0]) >= 14; });
+function change(name) { const all = curve(name), w = weeks1(all); if (!w) return null; const c = all.filter(q => q[0] >= ago(7 * w)).map(q => q[1]); return 100 * (Math.max(...c.slice(-2)) / Math.max(...c.slice(0, 2)) - 1); }
 const dayLifts = () => new Set([...sets.filter(worked).map(s => s.date + '|' + s.exercise), ...(diary.recent ?? []).map(x => x[0] + '|' + x[1]), ...Object.entries(diary.lifts ?? {}).map(([k, x]) => x.date + '|' + k)]);
 function muscles() {
   const out = {}, get = m => out[m] ??= { n: 0, half: 0, last: '', lifts: new Set() }, from = ago(6);
@@ -648,22 +676,49 @@ function loads(days) {
   }
   return { from, parts };
 }
-const STEPS = () => span === 1 ? [2, 4, 6] : [2, 5, 10], one1 = v => String(Math.round(v * 10) / 10), most = x => x ? Math.max(x.left, x.right) : 0;
+const one1 = v => String(Math.round(v * 10) / 10), most = x => x ? Math.max(x.left, x.right) : 0;
 const both1 = x => !x ? '0' : one1(x.left) === one1(x.right) ? one1(x.left) : `L ${one1(x.left)} R ${one1(x.right)}`;
-const RAMP = ['#3b3650', '#1f6f7e', '#2a9db0', '#4fd3e3', '#d9f9fd'], heat = v => RAMP[v <= 0 ? 0 : 1 + STEPS().filter(q => v >= q).length];
+const NONE = '#2f2a42', TEAL = ['#1c5a68', '#2a9db0', '#4fd3e3', '#d9f9fd'], GOLD = ['#5a4417', '#96701c', '#dba62c', '#ffe9a8'], HEAT = ['#f7a23b', '#5a5470', '#5b9bff'], MOVE = ['#ff5c9c', '#5a5470', '#b5ec2e'], GREEN = '#b5ec2e', OVER = '#ff7a45';
+function mix(stops, t) { const x = Math.min(1, Math.max(0, t)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), c = (h, k) => parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16); return '#' + [0, 1, 2].map(k => Math.round(c(stops[i], k) + (x - i) * (c(stops[i + 1], k) - c(stops[i], k))).toString(16).padStart(2, '0')).join(''); }
+const FULL = () => span === 1 ? 6 : 10, heat = v => v > 0 ? mix(TEAL, v / FULL()) : NONE;
 const KEYS1 = {
-  get work() { const [a, b, c] = STEPS(); return [[RAMP[0], 'none'], [RAMP[1], `under ${a} sets`], [RAMP[2], `${a} to under ${b}`], [RAMP[3], `${b} to under ${c}`], [RAMP[4], `${c} or more`]]; },
-  sets: [['#3b3650', 'none'], ['#15606e', 'under half of the start'], ['#189fb3', 'under the start'], ['#b5ec2e', 'in the range'], ['#f5a623', 'over the peak']],
-  rest: [['#3b3650', 'no date'], ['#15606e', '0 to 1 days'], ['#189fb3', '2 to 4 days'], ['#19dcef', '5 to 7 days'], ['#f5a623', 'over a week']],
-  power: [['#3b3650', 'too few days'], ['#b5ec2e', 'stronger'], ['#c3b3fa', 'the same'], ['#ff5c9c', 'weaker']], feel: [['#3b3650', 'fine'], ['#f5a623', 'sore'], ['#ff5c9c', 'pain']],
+  get work() { return { say: 'Brighter = more sets.', bar: TEAL, ends: ['1 set', `${FULL() / 2}`, `${FULL()} or more`], dots: [[NONE, 'no work']] }; },
+  sets: { say: 'It fills up to the start of your weekly range, then it turns green.', bar: TEAL.slice(0, 3), ends: ['first set', 'almost there'], dots: [[GREEN, 'in the range'], [OVER, 'over the peak'], [NONE, 'no sets or no goal']] },
+  rest: { say: 'Orange = just trained. Blue = it waits for work.', bar: HEAT, ends: ['today', '4 days', '8 days or more'], dots: [[NONE, 'no date']] },
+  level: { say: 'Brighter gold = stronger for your size.', bar: GOLD, ends: ['work on it', 'middle', 'strong'], dots: [[NONE, 'no fair number']] },
+  power: { say: 'Green = your lifts go up. Pink = they go down.', bar: MOVE, ends: ['−15%', 'same', '+15%'], dots: [[NONE, 'under 4 training days']] },
+  feel: { say: 'What you marked today.', dots: [['#5a5470', 'fine'], ['#f5a623', 'sore'], ['#ff5c9c', 'pain']] },
 };
 function shade(m, x) {
-  const k = KEYS1[look].map(q => q[0]), [a, b] = WEEK[m] ?? [0, 0];
-  if (look === 'feel') return k[['', 'sore', 'pain'].indexOf(feels(m))];
-  if (!x) return k[0];
-  if (look === 'rest') { const d = x.last ? days2(x.last) : -1; return k[d < 0 ? 0 : d < 2 ? 1 : d < 5 ? 2 : d < 8 ? 3 : 4]; }
-  if (look === 'power') return k[x.up == null ? 0 : x.up > 3 ? 1 : x.up < -3 ? 3 : 2];
-  return k[!x.n ? 0 : !a ? 2 : x.n > b ? 4 : x.n >= a ? 3 : x.n >= a / 2 ? 2 : 1];
+  const [a, b] = WEEK[m] ?? [0, 0];
+  if (look === 'feel') return KEYS1.feel.dots[['', 'sore', 'pain'].indexOf(feels(m))][0];
+  if (!x) return NONE;
+  if (look === 'rest') return x.last ? mix(HEAT, days2(x.last) / 8) : NONE;
+  if (look === 'power') return x.up == null ? NONE : mix(MOVE, .5 + x.up / 30);
+  return !x.n || !a ? NONE : x.n > b ? OVER : x.n >= a ? GREEN : mix(TEAL.slice(0, 3), x.n / a);
+}
+const person = () => ({ sex: $('sex').value, age: +$('age').value || 0, cm: $('height').value ? heightCm() : 0, kg: (sizesOf().findLast(z => z.k === 'weight')?.v ?? 0) * .45359237 });
+function levels() {
+  const who = person(), out = {}; if (!fits(who)) return out;
+  for (const L of Object.values(LIFTS)) {
+    if (!rowOf(L.name)) continue; const c = curve(L.name).filter(q => q[0] >= ago(84) && q[0] <= now()); if (!c.length) continue;
+    const top = c.reduce((m, q) => q[1] > m[1] ? q : m), g = gearOf(L.name), two = /Dumbbell/.test(L.name) && g.load !== 'Both together' ? 2 : 1, v = level(L.name, top[1] * two * .45359237, who); if (!v) continue;
+    const table = rowOf(L.name)[1], w = works(L, g);
+    for (const p of [...listOf(w, 1), ...(EXTRA[table] ?? [])]) if (!out[p] || (v.exact && !out[p].exact) || (v.exact === out[p].exact && v.at > out[p].at)) out[p] = { ...v, lift: L.name, date: top[0], lb: Math.round(top[1]), two };
+  }
+  return out;
+}
+function lists(a, lv) {
+  const row = (m, t, b) => `<button class="pick" data-m="${esc(m)}"><span><b>${esc(m[0].toUpperCase() + m.slice(1))}</b><small>${esc(t)}</small></span><span class="num">${esc(b)}</span></button>`, two = (t1, x, t2, y) => (x.length ? `<h2>${t1}</h2>${x.join('')}` : '') + (y.length ? `<h2>${t2}</h2>${y.join('')}` : '');
+  if (look === 'power') { const x = Object.entries(a).filter(q => q[1].up != null).sort((p, q) => q[1].up - p[1].up), f = q => row(q[0], [...q[1].lifts].filter(n => change(n) != null).join(', '), `${q[1].up > 0 ? '+' : ''}${Math.round(q[1].up)}%`); return x.length ? two('Getting stronger', x.filter(q => q[1].up > 3).slice(0, 4).map(f), 'Not moving or weaker', x.filter(q => q[1].up <= 3).reverse().slice(0, 4).map(f)) : '<p class="note">This view needs 4 training days of one exercise in 16 weeks.</p>'; }
+  if (look === 'sets') { const x = Object.entries(WEEK).map(([m, [lo, hi]]) => [m, a[m]?.n ?? 0, lo, hi]), f = q => row(q[0], `${q[1]} of ${q[2]} to ${q[3]} sets`, q[1] < q[2] ? `${q[2] - q[1]} more` : `${q[1] - q[3]} over`); return two('Work on', x.filter(q => q[1] < q[2]).sort((p, q) => p[1] / p[2] - q[1] / q[2]).slice(0, 4).map(f), 'Over the peak', x.filter(q => q[1] > q[3]).map(f)); }
+  if (look === 'rest') { const x = Object.keys(WEEK).filter(m => a[m]?.last).map(m => [m, days2(a[m].last)]).sort((p, q) => q[1] - p[1]), f = q => row(q[0], a[q[0]].last, q[1] ? `${q[1]} ${q[1] === 1 ? 'day' : 'days'}` : 'today'); return two('Waiting the longest', x.filter(q => q[1] > 2).slice(0, 4).map(f), '', []); }
+  if (look !== 'level') return '';
+  if (!fits(person())) return '<p>Fill in the four fields. Then the figure shows how strong each muscle is for a person of your size.</p>';
+  const by = {}; for (const [p, v] of Object.entries(lv)) { const m = parentOf(p); if (!by[m] || (v.exact && !by[m].exact) || (v.exact === by[m].exact && v.at > by[m].at)) by[m] = v; }
+  const x = Object.entries(by).sort((p, q) => q[1].at - p[1].at), top = x.filter(q => q[1].at >= 60), low = x.filter(q => q[1].at < 60).reverse(), f = ([m, v]) => row(m, `${word(v.at)}${v.exact ? '' : ', rough'} · ${v.lift}, about ${v.lb} lb${v.two === 2 ? ' in each hand' : ''} for one rep`, `${v.exact ? '' : '≈ '}${v.at}`), no = [...new Set(Object.keys(SECTIONS).map(parentOf))].filter(m => !by[m]);
+  return (x.length ? two('Your strengths', top.map(f), 'Work on', low.map(f)) : '<p>No saved lift with a fair number in the last 12 weeks.</p>')
+    + `<p class="note">The number: stronger than that many of 100 lifters of your sex, age, height and weight. ${x.some(q => !q[1].exact) ? '“≈” is rough: it comes from another exercise or from older gym tables. ' : ''}A lift late in a workout reads too low. ${(p => p.kg / (p.cm / 100) ** 2 > 27)(person()) ? 'For your height and weight the study expects a very muscular person, so your numbers read low unless that is you.' : 'Much body fat also makes the number lower.'}</p><p class="note">No fair number exists, or no such lift is saved, for: ${esc(no.join(', '))}. Use Progress for these. To fill more of the figure, log a bench press, a squat, a deadlift, a barbell shoulder press, a barbell curl or a lat pulldown.</p><p class="note">Source: strength of 393 lifters, Isenmann et al. 2026, Scientific Reports (CC BY 4.0). Dumbbell, shoulder, curl and pulldown numbers are converted with older studies.</p>`;
 }
 const sizesOf = () => [...filed.filter(f => !mine.some(m => m.kind === 'size' && m.k === f.k && m.date === f.date && m.side === f.side)), ...mine.filter(m => m.kind === 'size' && m.v != null)].sort((a, b) => a.date < b.date ? -1 : 1);
 function armGap(m) {
@@ -707,15 +762,18 @@ function body() {
   const a = muscles(), x = a[part1], [lo, hi] = WEEK[part1] ?? [0, 0], { from, parts } = loads(span), work = look === 'work';
   $('modes').innerHTML = Object.entries(MODES).map(([k, t]) => `<button data-look="${k}" aria-pressed="${k === look}">${t}</button>`).join('');
   $('spans').hidden = !work; $('spans').innerHTML = Object.entries(SPANS).map(([k, t]) => `<button data-span="${k}" aria-pressed="${+k === span}">${t}</button>`).join('');
-  $('key').innerHTML = KEYS1[look].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
-  $('fig').innerHTML = figure((p, s) => work ? heat(parts[p]?.[s] ?? 0) : shade(parentOf(p), a[parentOf(p)]), p => p === sec1 ? 'mine sel' : parentOf(p) === part1 ? 'mine' : '', 1);
+  const k1 = KEYS1[look], lv = look === 'level' ? levels() : {}, lv1 = p => lv[p] ? mix(GOLD, lv[p].at / 100) : NONE;
+  $('key').innerHTML = `<b>${k1.say}</b>${k1.bar ? `<div class="scale"><i style="background:linear-gradient(90deg,${k1.bar.join()})"></i><p>${k1.ends.map(t => `<span>${t}</span>`).join('')}</p></div>` : ''}${k1.dots.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}`;
+  $('whom').hidden = look !== 'level'; if (document.activeElement?.id !== 'kg1') $('kg1').value = sizesOf().findLast(z => z.k === 'weight')?.v ?? ''; $('tall1').value = $('height').value;
+  $('fig').innerHTML = figure((p, s) => work ? heat(parts[p]?.[s] ?? 0) : look === 'level' ? lv1(p) : shade(parentOf(p), a[parentOf(p)]), p => p === sec1 ? 'mine sel' : parentOf(p) === part1 ? 'mine' : '', 1);
   const none = Object.keys(SECTIONS).filter(p => WEEK[parentOf(p)] && !parts[p]).map(p => nameOf(p).toLowerCase());
   $('miss').textContent = !work ? '' : `${span === 1 ? (from ? `Workout of ${from}.` : 'No workout saved yet.') : span === 28 ? 'Sets a week, mean of the last 4 weeks.' : 'Sets in the last 7 days.'} ${none.length > 8 ? `${none.length} sections had no work.` : none.length ? `Not worked: ${none.join(', ')}.` : 'Every section got work.'}`.trim();
-  const top = Math.max(STEPS()[2], ...partsOf(part1).map(p => most(parts[p]))), secs = `<div id="zoom" class="man">${zoom()}</div><div class="secs">${partsOf(part1).map((p, i, q) => `<button data-p="${esc(p)}" aria-pressed="${p === sec1}"><b class="num">${q.length > 1 ? i + 1 : ''}</b><span>${esc(nameOf(p))}</span><span class="bar" style="--c:${heat(most(parts[p]))}"><i style="width:${100 * most(parts[p]) / top}%"></i></span><span class="num">${both1(parts[p])}</span></button>`).join('')}</div>${section1(parts)}<p class="note">Numbers are sets${span === 28 ? ' a week' : ''}. The split over the sections is an estimate from studies. The camera does not measure muscle work.</p>`;
+  $('best').innerHTML = lists(a, lv); $('best').hidden = !$('best').innerHTML;
+  const top = Math.max(FULL(), ...partsOf(part1).map(p => most(parts[p]))), secs = `<div id="zoom" class="man">${zoom()}</div><div class="secs">${partsOf(part1).map((p, i, q) => `<button data-p="${esc(p)}" aria-pressed="${p === sec1}"><b class="num">${q.length > 1 ? i + 1 : ''}</b><span>${esc(nameOf(p))}</span><span class="bar" style="--c:${heat(most(parts[p]))}"><i style="width:${100 * most(parts[p]) / top}%"></i></span><span class="num">${both1(parts[p])}</span></button>`).join('')}</div>${section1(parts)}<p class="note">Numbers are sets${span === 28 ? ' a week' : ''}. The split over the sections is an estimate from studies. The camera does not measure muscle work.</p>`;
   const lifts = Object.values(LIFTS).filter(L => L.muscle === part1), inPlan = Object.entries(plan).flatMap(([k, d]) => d.rows.filter(r => LIFTS[r[0]].muscle === part1).map(r => [r[0], k])), done = [...(x?.lifts ?? [])].map(n => [n, change(n)]).filter(q => q[1] != null), names = [...new Map(inPlan.map(([n]) => [n, inPlan.filter(q => q[0] === n).map(q => q[1]).join(', ')]))], gap = armGap(part1), f = feels(part1);
   $('part').innerHTML = `<h1>${esc(part1[0].toUpperCase() + part1.slice(1))}</h1>${secs}<h2>The whole muscle</h2><p><b>${x?.n ?? 0} ${x?.n === 1 ? 'set' : 'sets'}</b> in 7 days${lo ? `. Range: ${lo} to ${hi}. ${(x?.n ?? 0) < lo ? `${lo - (x?.n ?? 0)} more to the start.` : (x?.n ?? 0) > hi ? 'Over the peak: do not add.' : 'In the range.'}` : '. No weekly target.'}${x?.half ? ` <span class="note">With work from other exercises: ${one1(x.n + x.half)}.</span>` : ''}</p>`
     + `<p>${x?.last ? `Last trained: ${esc(x.last)} (${days2(x.last) ? `${days2(x.last)} ${days2(x.last) === 1 ? 'day' : 'days'} ago` : 'today'}).` : 'No set with this as the main muscle saved yet.'}</p>${RANGES[part1] ? `<p>Reps: ${esc(RANGES[part1].text)}</p>` : ''}`
-    + (done.length ? `<p>Strength in 8 weeks: ${done.map(([n, c]) => `${esc(n)} ${c > 0 ? '+' : ''}${Math.round(c)}%`).join(', ')}.</p>` : '') + (gap.length ? `<p>Left and right: ${esc(gap.join('; '))}.</p>` : '')
+    + (done.length ? `<p>Strength: ${done.map(([n, c]) => `${esc(n)} ${c > 0 ? '+' : ''}${Math.round(c)}% in ${weeks1(curve(n))} weeks`).join(', ')}.</p>` : '') + (gap.length ? `<p>Left and right: ${esc(gap.join('; '))}.</p>` : '')
     + (sec1 ? '' : names.length ? names.map(([n, k]) => `<button class="pick" data-lift="${esc(n)}"><span><b>${esc(n)}</b><small>Day ${esc(k)}</small></span><span class="num">${(t => t[3] ? `${t[1]} × ${t[2]}–${t[3]}` : `${t[1]} sets`)(target(n))}</span></button>`).join('') : `<p class="note">${lifts.length} exercises on this page, none in your day lists.</p>`)
     + `<div class="seg" role="group" aria-label="How it feels" style="margin-top:10px"><span class="note">Today</span>${[['', 'Fine'], ['sore', 'Sore'], ['pain', 'Pain']].map(([k, t]) => `<button data-feel="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>${f === 'pain' ? '<p class="warn">Stop the exercises that hurt. Pain that stays, a numb arm or a sharp joint pain is for a doctor.</p>' : ''}`;
   const rows = [...Object.keys(WEEK), ...Object.keys(a).filter(m => !WEEK[m] && a[m].n && partsOf(m).length)];
@@ -752,7 +810,7 @@ function dayText() {
 }
 function bodyText() {
   const a = muscles(), z = sizesOf(), last = [...new Map(z.map(q => [q.k + q.side, q])).values()];
-  return [`Body report, ${now()}`, 'Sets in 7 days:', ...Object.entries(WEEK).map(([m, [p, q]]) => `  ${m}: ${a[m]?.n ?? 0} (range ${p}–${q})${a[m]?.last ? `, last ${a[m].last}` : ''}${a[m]?.up != null ? `, strength ${a[m].up > 0 ? '+' : ''}${Math.round(a[m].up)}% in 8 weeks` : ''}${feels(m) ? `, ${feels(m)}` : ''}`), short1(a), 'Sections, sets in 7 days (main 1, helper half; estimate):', ...(s => Object.keys(SECTIONS).filter(p => s[p]).map(p => `  ${nameOf(p)}: ${both1(s[p])}`))(loads(7).parts), ...(feels('sleep') ? ['Short sleep this week.'] : []), 'Measurements:', ...last.map(q => `  ${SIZES[q.k][0]}${q.side ? ', ' + q.side : ''}: ${q.v} ${SIZES[q.k][1]} (${q.date})`)].join('\n');
+  return [`Body report, ${now()}`, 'Sets in 7 days:', ...Object.entries(WEEK).map(([m, [p, q]]) => `  ${m}: ${a[m]?.n ?? 0} (range ${p}–${q})${a[m]?.last ? `, last ${a[m].last}` : ''}${a[m]?.up != null ? `, strength ${a[m].up > 0 ? '+' : ''}${Math.round(a[m].up)}% in 8 to 16 weeks` : ''}${feels(m) ? `, ${feels(m)}` : ''}`), short1(a), 'Sections, sets in 7 days (main 1, helper half; estimate):', ...(s => Object.keys(SECTIONS).filter(p => s[p]).map(p => `  ${nameOf(p)}: ${both1(s[p])}`))(loads(7).parts), ...(feels('sleep') ? ['Short sleep this week.'] : []), 'Measurements:', ...last.map(q => `  ${SIZES[q.k][0]}${q.side ? ', ' + q.side : ''}: ${q.v} ${SIZES[q.k][1]} (${q.date})`)].join('\n');
 }
 function noteText(L) {
   const g = gearText(gearOf(L.name), ['load', 'gym']), c = cues[L.name], all = [g ? `${g}.` : '', facts.notes[L.name] ?? [...(c?.setup ?? []), ...(c?.do ?? [L.cue])].map(x => x.replace(/\.?$/, '.')).join(' ')].filter(Boolean).join(' ');
@@ -901,7 +959,7 @@ function stopCamera() {
   recorder = null;
   v.srcObject?.getTracks().forEach(x => x.stop()); v.srcObject = null;
   wake?.release().catch(() => {}); wake = null;
-  try { speechSynthesis.cancel(); } catch {}
+  hush();
   document.body.classList.remove('live'); $('hud').hidden = true;
 }
 function reset() {
@@ -997,7 +1055,7 @@ async function film() {
     const o = R.off?.at(-1);
     if (o && o.w0 >= offEnd - 3 && n <= said && !(R.reps.at(-1)?.w0 > o.w0)) {
       offEnd = o.w1; const why = o.why; movedAt = now; show(`Not counted: ${why}`); if (++row === 2) say(`Not counted. ${why}`);
-      if (row > 2) { $('allow').hidden = false; if (row === 3) say(`Is ${key} the right exercise?`); show(`Not counted: ${why}. Is ${key} the right exercise?`); }
+      if (row > 2) { $('allow').hidden = false; if (row === 3) say('Is this the right exercise?'); show(`Not counted: ${why}. Is ${key} the right exercise?`); }
       return;
     }
     if (R.failed && !warned) { warned = true; said = n; $('count').textContent = mine2; say('That rep did not finish. End the set.'); show('That rep did not finish. End the set.'); return; }
@@ -1265,7 +1323,7 @@ const logLine = ({ up, rev, repScores, repDown, repUp, repHigh, repLow, ...c }) 
 function showSummary(s, before) {
   const c = current, L = LIFTS[key], out = [];
   if (s.kind === 'reps') {
-    if (s.odd) out.push('<p class="note">Counted because you said so. It has no score, because the movement did not fit the exercise.</p>');
+    if (s.odd) out.push('<p class="note">' + (s.doubt ? 'No score: most movements in this video are something else. If it was a real set, film only the set.' : 'Counted because you said so. It has no score, because the movement did not fit the exercise.') + '</p>');
     else if (s.badView) out.push(`<p class="warn"><b>Counted, not scored.</b> From this side I can count, but I cannot judge the joint angles. For a score: ${esc(cameraHint(L))}</p>`);
     else if (!s.scored) out.push('<p class="warn"><b>Not scored.</b> I lost sight of a joint in every rep. Move the phone and try again.</p>');
     else out.push(`<p><b>Fix first:</b> ${s.fix ? `${esc(s.fix)} (${s.fixReps} of ${s.scored} reps)` : s.clean ? 'Nothing. All checks passed.' : 'No fault came back. Keep this form.'}</p>${s.next ? `<p class="note">Then: ${esc(s.next)}.</p>` : ''}`);
@@ -1401,8 +1459,10 @@ addEventListener('storage', e => { if (e.key === 'fcf-sets' || e.key === 'fcf-go
 $('fresh').textContent = `Everything you save stays in this browser. Nobody else can see it, also not the person who sent you this page. Sets, reps and cues are general advice from ${facts.read}, not medical advice.`;
 hint(true); history(); workout(); connect();
 { const ua = navigator.userAgent, chat = /Instagram|FBAN|FBAV|Snapchat|musical_ly|TikTok|BytedanceWebview|Line\//i.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), icon = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  $('home').firstElementChild.textContent = chat ? 'You opened this page inside another app. The camera may not work here and your sets can get lost. Open the link in Safari or Chrome.' : `Before you save sets: tap Share, then "Add to Home Screen", and always open the page from that icon. Safari can delete the sets of a page that you did not use for 7 days.${sets.length ? ' The icon starts with an empty list: first save a backup file (Settings, Copy), then load it there.' : ''}`;
-  $('home').hidden = !(chat || (ios && !icon)) || local.get('home', 0) === 1; $('home').lastElementChild.onclick = () => { $('home').hidden = true; if (!chat) local.set('home', 1); }; }
+  $('home').firstElementChild.textContent = chat ? 'You opened this page inside another app. The camera may not work here and your sets can get lost. Open the link in Safari or Chrome.' : `Make it an app: tap Share (the square with the arrow), then "Add to Home Screen", and always open it from that icon. It then fills the screen, works without a signal and keeps your sets. Safari can delete the sets of a page that you did not use for 7 days.${sets.length ? ' The icon starts with an empty list: first save a backup file (Settings, Copy), then load it there.' : ''}`;
+  $('home').hidden = !(chat || (ios && !icon)) || local.get('home', 0) === 1; $('home').lastElementChild.onclick = () => { $('home').hidden = true; if (!chat) local.set('home', 1); };
+  if (icon) { document.documentElement.classList.add('app'); navigator.storage?.persist?.().catch(() => {}); }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (local.get('home', 0) === 1) return; $('home').firstElementChild.textContent = 'Put this page on your phone as an app: it fills the screen and works without a signal.'; $('home').hidden = false; const b = $('home').lastElementChild; b.textContent = 'Install the app'; b.onclick = async () => { $('home').hidden = true; local.set('home', 1); await e.prompt(); }; }); }
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.formcheck = { check, get R() { return R; }, get mode() { return mode; } };
 </script>
