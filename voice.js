@@ -1,4 +1,7 @@
 export const key = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function butler(text, sir) {
+  const s = sir ? ' sir' : ''; return String(text).replace(/^Get in position/, `At your service${s}. Get in position`).replace(/^Set done/, `Very good${s}. Set done`).replace(/^Rest is over$/, `Rest is over${s}. Shall we continue`).replace(/Nice work\.?$/, `Nice work${s}`);
+}
 export function clips(text, has) {
   const out = [], miss = [];
   for (const part of String(text).split(/[.:;?!]+(?:\s+|$)|,\s+/)) {
