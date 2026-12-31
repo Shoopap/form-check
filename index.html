@@ -200,6 +200,8 @@
       <div class="row" style="flex-wrap:wrap" id="opts">
         <label class="field">Height (in)<input id="height" type="number" inputmode="decimal" step="0.1" min="48" max="90" placeholder="68"></label>
         <label class="field">Voice<select id="voice"><option value="coach">Count and cues</option><option value="count">Count only</option><option value="off">Off</option></select></label>
+        <label class="field">Voice sound<select id="tone"><option value="">Softest on this phone</option></select></label>
+        <button id="hear" style="flex:1 0 100%">Hear the voice</button>
         <label class="field">Camera<select id="cam"><option value="wide">Back, 0.5x if the phone has it</option><option value="environment">Back, 1x</option><option value="user">Front</option></select></label>
         <label class="field">Rest timer<select id="pause"><option value="auto">On</option><option value="off">Off</option></select></label>
         <label class="field">Weaker side goes first<select id="weak"><option value="none">No difference</option><option value="left">Left</option><option value="right">Right</option></select></label>
@@ -279,9 +281,20 @@ const inches = () => Math.min(90, Math.max(48, +$('height').value || 68)), heigh
 const bodyCm = () => ({ cm: heightCm(), ...Object.fromEntries(['arm', 'torso', 'thigh'].map(k => [k, $('l' + k).checkValidity() ? +$('l' + k).value * 2.54 : 0])) });
 const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|flo\b|fred|good news|grandma|grandpa|hysterical|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
+const SOFT = [/\bava\b/i, /allison/i, /\bzoe\b/i, /joelle|noelle/i, /samantha/i, /susan|nicky/i, /jenny|aria\b/i, /zira/i, /serena|\bkate\b|martha/i, /karen|catherine/i, /moira|tessa/i, /female/i];
+function tones() {
+  let all = []; try { all = speechSynthesis.getVoices(); } catch {}
+  const rank = v => { const i = SOFT.findIndex(x => x.test(v.name)); return (i < 0 ? 50 : i) - (/enhanced|premium|natural/i.test(v.name) ? 20 : 0) - (i < 0 && v.default ? 1 : 0); };
+  return all.filter(v => /^en\b/i.test(v.lang.replace('_', '-')) && v.localService !== false && !ODD.test(v.name)).sort((a, b) => rank(a) - rank(b));
+}
+function fillTones() {
+  const a = tones(), want = local.get('tone', ''), seen = new Set(), o = a.filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI));
+  $('tone').replaceChildren(new Option('Softest on this phone', ''), ...o.map(v => new Option(`${v.name} (${v.lang.replace('_', '-')})`, v.voiceURI))); $('tone').value = want; if ($('tone').selectedIndex < 0) $('tone').value = '';
+}
 function say(text, kind = 'guide') {
   if ($('voice').value === 'off' || (kind === 'cue' && $('voice').value !== 'coach') || !text) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1.1; speechSynthesis.speak(u); } catch {}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); const a = tones(), v = a.find(x => x.voiceURI === local.get('tone')) ?? a[0]; if (v) u.voice = v; u.lang = v?.lang.replace('_', '-') ?? 'en-US'; u.rate = .95; u.pitch = 1.1; u.volume = .8; speechSynthesis.speak(u); } catch {}
 }
 
 function adopt(o) { if (o?.gone || (o?.kind && o.kind !== 'lift')) return ''; const name = clean(o?.name); if (name && name !== '__proto__' && (!Object.hasOwn(LIFTS, name) || (o.type && LIFTS[name].own && LIFTS[name].type === 'none'))) LIFTS[name] = own({ name, type: o.type, one: o.one }); return name; }
@@ -418,6 +431,10 @@ function hint(fill) {
   $('last').textContent = p ? `Last time (${p.date}${p.weight ? `, ${p.weight} lb` : ''}): ${p.reps} ${p.kind === 'reps' ? 'reps' : 'times'}, ${result(p)}.${p.fix ? ` Focus today: ${p.fix.toLowerCase()}.` : ''}` : fromLog(L.name, g);
   if (fill || (!$('weight').value && !typed && !$('weight').matches(':focus'))) { $('weight').value = p?.weight || newest?.sets[0][0] || ''; typed = false; }
 }
+fillTones(); try { speechSynthesis.addEventListener('voiceschanged', fillTones); } catch {}
+$('tone').onfocus = () => { if ($('tone').options.length < 2) fillTones(); };
+const hear1 = () => { const v = $('voice').value; $('voice').value = 'coach'; say('Eight. Nine. Ten. Nice work.'); $('voice').value = v; };
+$('tone').onchange = () => { local.set('tone', $('tone').value); hear1(); }; $('hear').onclick = () => { fillTones(); hear1(); };
 for (const id of OPTS) $(id).onchange = () => { if (!$(id).checkValidity()) return $(id).reportValidity(); local.set(id, $(id).value); if (SYNCED.includes(id)) { me1.opts[id] = $(id).value; keepMe('opts/' + id); } if (id === 'pause') rest(0); if (id === 'voice') try { speechSynthesis.cancel(); } catch {} hint(); };
 const PROOF = { clips: 'Count tested on videos of real people.', model: 'Count tested on 3D figures only, not on real people.', none: 'Count not tested on video yet: check it and correct it.' };
 let shown1 = '', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
