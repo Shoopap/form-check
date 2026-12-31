@@ -210,6 +210,7 @@
         <label class="field">Voice<select id="voice"><option value="coach">Count and cues</option><option value="count">Count only</option><option value="beep">Soft sounds, no words</option><option value="off">Off</option></select></label>
         <label class="field">Voice sound<select id="tone"><option value="">Natural voice, woman</option><option value="man">Natural voice, man</option><option value="butler">British butler</option><option value="phone">The phone's own voice</option></select></label>
         <button id="hear" style="flex:1 0 100%">Hear the voice</button>
+        <p class="note" style="flex:1 0 100%">All voices are computer-made.</p>
         <label class="field" style="flex:1 0 100%">iPhone on silent<select id="loud"><option value="">No voice, my music keeps playing</option><option value="1">Voice also on silent, my music stops</option></select></label>
         <p class="note" style="flex:1 0 100%">No sound? Turn silent mode off, or choose "Voice also on silent". An iPhone does not allow both. Also turn the volume up.</p>
         <label class="field">Camera<select id="cam"><option value="wide">Back, 0.5x if the phone has it</option><option value="environment">Back, 1x</option><option value="user">Front</option></select></label>
@@ -318,8 +319,8 @@ function hush() { turn1++; for (const x of live1) try { x.stop(); } catch {} liv
 const tape = w => tapes[w] ??= (async () => { const [{ CLIPS, BYTES }, r] = await Promise.all([import('./voices.js'), fetch(`voice-${w}.mp3`)]); if (!r.ok) throw new Error('no voice'); const all = await r.arrayBuffer(), at = new Map(); let n = 0; CLIPS.forEach((k, i) => at.set(k, [n, n += BYTES[w][i]])); if (n !== all.byteLength) throw new Error('voice file does not match'); return { all, at, done: new Map() }; })().catch(e => { delete tapes[w]; throw e; });
 async function talk(text, w) {
   const c = sound(), me = turn1; if (c.state !== 'running') { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 500))]); if (c.state !== 'running') throw new Error('sound is blocked'); }
-  const t = await tape(w), a = await Promise.all(clips(text, k => t.at.has(k)).out.map(k => { if (!t.done.has(k)) t.done.set(k, c.decodeAudioData(t.all.slice(...t.at.get(k))).catch(e => { t.done.delete(k); throw e; })); return t.done.get(k); }));
-  if (me !== turn1) return; if (!a.length || c.state !== 'running') throw new Error('nothing to play'); let at = c.currentTime + .02; for (const b of a) { const x = c.createBufferSource(); x.buffer = b; x.connect(c.destination); x.start(at); at += b.duration + .03; live1.push(x); }
+  const t = await tape(w), { out, gap } = clips(text, k => t.at.has(k)), a = await Promise.all(out.map(k => { if (!t.done.has(k)) t.done.set(k, c.decodeAudioData(t.all.slice(...t.at.get(k))).catch(e => { t.done.delete(k); throw e; })); return t.done.get(k); }));
+  if (me !== turn1) return; if (!a.length || c.state !== 'running') throw new Error('nothing to play'); let at = c.currentTime + .02; for (const [i, b] of a.entries()) { const x = c.createBufferSource(); x.buffer = b; x.connect(c.destination); x.start(at); at += b.duration + gap[i]; live1.push(x); }
 }
 function beep(notes) { try { const c = sound(); if (c.state !== 'running' && c.currentTime > 0) return; notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .02 + i * .16; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .16); live1.push(o); }); } catch {} }
 setTimeout(() => { const w = VOICE(); if (w && !['off', 'beep'].includes($('voice').value)) tape(w).catch(() => {}); }, 1500);
