@@ -1,4 +1,4 @@
-export const READ = '2026-12-30';
+export const READ = '2026-12-31';
 export const DOSE = {}, TIPS = {}, SUGGEST = {}, NOTES = {};
 export const RANGES = {
   "side delts": {"sets": [2, 3], "reps": [10, 20], "rest": 90, "text": "10 to 20, one set of 20 to 30 is fine. Isolation: 0 to 1 left."},

@@ -358,7 +358,7 @@ function jumps(R) {
     const before = [];
     for (let k = v.a; k >= 0 && t[v.b] - t[k] < 6; k--) if (still[k]) before.push(y[k]);
     if (!before.length) continue;
-    const stand = quant(before.slice(0, 30), 0.5), cm = y[v.b] - stand, floor = quant(m.foot.slice(Math.max(0, v.a - 15), v.a + 1), 0.5);
+    const up = quant(before, 0.9), stand = quant(before.filter(x => x > up - 5).slice(0, 30), 0.5), cm = y[v.b] - stand, floor = quant(m.foot.slice(Math.max(0, v.a - 15), v.a + 1), 0.5);
     if (mean(m.ok.slice(v.a, v.b + 1).map(Number)) < 0.6) continue;
     if (m.foot[v.b] - floor < 0.4 * cm) continue;
     let a = i, b = i;
@@ -390,7 +390,8 @@ function hold(R, L) {
   const { t, m } = R, inPose = t.map((_, i) => m.ok[i] && HOLD[L.type](k => m[k][i]));
   const runs = [];
   for (let i = 0; i < t.length; i++) if (inPose[i]) { const c = runs.at(-1); if (c && t[i] - t[c.i1] < 0.6) c.i1 = i; else runs.push({ i0: i, i1: i }); }
-  R.reps = runs.filter(r => t[r.i1] - t[r.i0] >= 2).map(r => ({ ...r, secs: t[r.i1] - t[r.i0], ahead: quant(m.ahead.slice(r.i0, r.i1 + 1), 0.5), line: quant(m.line.slice(r.i0, r.i1 + 1), 0.2), checks: [], f: {} }));
+  const share = r => mean(inPose.slice(r.i0, r.i1 + 1).map(Number));
+  R.reps = runs.filter(r => t[r.i1] - t[r.i0] >= 2 && share(r) >= 0.6).map(r => ({ ...r, secs: t[r.i1] - t[r.i0], ahead: quant(m.ahead.slice(r.i0, r.i1 + 1), 0.5), line: quant(m.line.slice(r.i0, r.i1 + 1), 0.2), checks: [], f: {} }));
   return R;
 }
 

@@ -103,6 +103,7 @@
 <main>
   <div class="subs" data-in="train"><button data-sub="train/set" aria-pressed="true">This exercise</button><button data-sub="train/list" aria-pressed="false">Workout list</button></div>
   <section id="setup" data-in="train" data-part="train/set">
+    <div id="home" class="panel" role="note" hidden><p></p><button style="width:100%">OK</button></div>
     <button id="pick" aria-haspopup="dialog" style="width:100%"><span id="name"></span><span class="note">Change</span></button><input type="hidden" id="lift">
     <button id="gearb" aria-haspopup="dialog"><span id="geart"></span><span class="note">Setup</span></button>
     <p id="goal"></p>
@@ -118,7 +119,7 @@
     </div>
     <p id="where" class="note"></p>
     <p id="status" role="status" class="note"></p>
-    <div class="seg"><button id="stop" hidden>Stop</button><button id="later" hidden>I come in later: go 2 s on</button></div>
+    <div class="seg"><button id="stop" hidden>Stop</button><button id="later" hidden>I come in later: go 2 s on</button><button id="next1" hidden>Another person</button><button id="nopick" hidden>Cancel</button></div>
   </section>
   <section id="how" class="panel" data-in="train" data-part="train/set" aria-label="How to do it"></section>
 
@@ -220,7 +221,7 @@
       </div>
       <div data-part="settings/help" class="off">
         <details><summary>Where to put the phone</summary><p>You need 3 to 6 feet, not more. The page tells you the spot for each exercise. The 0.5x camera needs the shorter distance, the 1x camera the longer one. Stand the phone upright on a bench, a box or the machine, and lean it on your bottle or a dumbbell. Bench height is better than the floor.</p><p>Only the body parts that the exercise needs must be in the picture. If the good side has no room, stay where you are: for most exercises the page then counts the reps and gives no score. Do you film with the camera app? Use 0.5x there too.</p></details>
-        <details><summary>Which person it follows</summary><p>Before a set, the page colours the person it follows. If that is not you, tap yourself on the picture. It then paints out everything beside you. A person who stands directly behind or in front of you can still hide a joint.</p></details>
+        <details><summary>Which person it follows</summary><p>Before a set, the page colours the person it follows. If that is not you, tap yourself on the picture. For the count, it then ignores everybody beside you. A video that you save still shows everybody in the picture. A person who stands directly behind or in front of you can still hide a joint.</p></details>
         <details><summary>Left and right arm</summary><p>For a lift with one arm at a time you can do both arms in one video. The page counts each arm and saves two sets. Blue lines are your left arm, purple lines are your right arm.</p></details>
         <details><summary>Which reps count</summary><p>A rep counts only when the whole body moves like the chosen exercise: hands, elbows, knees, hips and back. Another movement is not counted, and the page says why. Two exercises with almost the same movement can still be confused, such as a press and a pulldown. If it refuses a real rep, tap "Count these too".</p></details>
         <details><summary>How exact the angles are</summary><p>One camera sees angles only in the plane of the picture. From the right side they are about 5 to 20 degrees off; half-turned they can be 30 off, so the page then counts without a score. Compare your own sets from the same spot.</p></details>
@@ -231,7 +232,7 @@
         <details><summary>What the camera cannot see</summary><p>A rounded back, grip, foot pressure, muscle tension and pain. Use a mirror or ask a friend to look. Runs, carries and grip work have no camera check: type them in.</p></details>
         <details><summary>Your own workouts</summary><p>In Train, open "Workout list" and tap "Make a new workout". Start empty, from an example, or from a copy of another workout. Change or delete them there at any time.</p></details>
         <details><summary>The moving pictures</summary><p>Tap a picture to see the start and the end side by side. "Similar movement" means that the equipment or the position is not the same as yours, so follow the cues for the details.</p><p class="note">3D animations: <a href="https://sportsreflector.com/animations" target="_blank" rel="noopener" style="color:inherit">SportsReflector</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a> (cropped, made grey, cut to one rep). Line drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener" style="color:inherit">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a> (colours turned round; the changed drawings have the same licence). Simple figures: made for this page. Body map: react-native-body-highlighter, MIT.</p></details>
-        <details><summary>Use it without a signal</summary><p>Open the page once with a good connection and film one set. After that it also works offline. On an iPhone: Share, "Add to Home Screen". On Android: menu, "Install app". Then the phone does not empty the storage by itself.</p></details>
+        <details><summary>Use it without a signal</summary><p>Open the page once with a good connection and film one set. After that it also works offline. On an iPhone: Share, "Add to Home Screen", then always open it from that icon. Safari can delete the sets of a page that you did not use for 7 days; the icon keeps them. The icon starts with an empty list: save a backup file first (Settings, Copy) and load it there. On Android: menu, "Install app".</p></details>
         <details><summary>Wrong count?</summary><p>Correct it after the set. Both numbers are saved, so the limits can be improved.</p></details>
       </div>
     </section>
@@ -305,7 +306,7 @@ function tidy(z) {
   if (!z || typeof z !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(z.date) || !clean(z.exercise)) return null;
   const q = { ...z, exercise: clean(z.exercise), gear: tidyGear(z.gear), what: ['warm-up', 'drop'].includes(z.what) ? z.what : '', fix: clean(z.fix, 120), arm: ['left', 'right'].includes(z.arm) ? z.arm : 'both' };
   for (const k of NUMS) if (q[k] != null && (q[k] === '' || !Number.isFinite(q[k] = +q[k]))) delete q[k];
-  if (typeof q.at !== 'string') delete q.at;
+  if (typeof q.at !== 'string') delete q.at; if (typeof q.id === 'number') q.id = String(q.id);
   q.reps ??= 0; return q;
 }
 function takePlan(days) {
@@ -375,6 +376,7 @@ function reread() {
   for (const x of sets) if (!x.up && (x === current || !by.has(x.id))) by.set(x.id, x);
   for (const id of [...gone, ...local.get('dead', [])]) by.delete(id);
   sets = [...by.values()].sort(byTime); if (sets.length !== all.length) save();
+  for (const z of parts) z.current = sets.find(x => x.id === z.current.id) ?? z.current;
   refresh();
 }
 async function readAll(list) {
@@ -474,8 +476,8 @@ function doseLine(L) {
   const d = doseOf(L), k = keep(L), list0 = facts.dose[L.name] ?? []; if (!d) return '<span class="note">No sets and reps for this exercise.</span>';
   return `${d.sets ? `${pair(d.sets, ' to ')} ${d.sets[1] === 1 ? 'set' : 'sets'}${d.reps || d.seconds ? ' of ' : ''}` : ''}${d.reps ? `${pair(d.reps, ' to ')} reps` : d.seconds ? `${pair(d.seconds, ' to ')} seconds` : ''}. ${d.rest ? `Rest ${d.rest} s. ` : ''}${k && d.reps ? `Stop with ${k[1] > 8 ? `${k[0]} or more` : pair(k, ' to ')} left.` : ''} <span class="note">${FROM[d.from]}${d.tier ? `, evidence ${esc(d.tier)}` : ''}.${d.from === 'range' ? `${list0.length ? '' : ''}` : ''}</span>`;
 }
-function openGear() {
-  const L = LIFTS[$('lift').value], now1 = { ...gearOf(L.name) }, best = facts.suggest[L.name], box = $('gear'); let g = now1, more1 = false;
+function openGear(past) {
+  const L = LIFTS[$('lift').value], now1 = { ...(past && current ? current.gear : gearOf(L.name)) }, best = facts.suggest[L.name], box = $('gear'); let g = now1, more1 = false;
   const draw1 = () => {
     const tips = tipsFor(L, g), at = box.scrollTop, all = options(L, g, inches());
     box.innerHTML = `<h1>${esc(L.name)}</h1><p class="note">Choose what you use. Leave out what you do not know. The page keeps it for the next set.</p>${best && differs(g, best, true).length + Object.keys(best).filter(k => !g[k]).length ? `<button data-best class="go" style="width:100%">Use the common setup</button><p class="note">${esc(gearText(best))}</p>` : ''}`
@@ -493,20 +495,20 @@ function openGear() {
     else if (dim) { if (words(g[dim]) === words(pick)) delete g[dim]; else g[dim] = pick; }
     prune(L, g); draw1(); if (dim) box.querySelector(`[data-dim="${dim}"][data-pick="${CSS.escape(pick)}"]`)?.focus({ preventScroll: true });
   };
-  box.onclose = () => { if ($('gg')) read(); box.innerHTML = ''; if (JSON.stringify(g) !== JSON.stringify(tidyGear(gearOf(L.name)))) setGear(L.name, g); };
+  box.onclose = () => { if ($('gg')) read(); box.innerHTML = ''; if (JSON.stringify(g) !== JSON.stringify(tidyGear(past && current ? current.gear : gearOf(L.name)))) setGear(L.name, g, past); };
   draw1(); box.showModal(); box.scrollTop = 0;
 }
-function setGear(name, g) {
+function setGear(name, g, past) {
   me1.gears[name] = tidyGear(g); keepMe('gears/' + name); typed = false;
-  if (mode === 'done' && current && name === key) {
-    const seen = x => JSON.stringify(['side', 'range', 'tempo', 'body', 'angle'].map(k => x?.[k] ?? '')), was = current.gear; current.gear = me1.gears[name];
+  if (past && mode === 'done' && current && name === key) {
+    const seen = x => JSON.stringify(['side', 'range', 'tempo', 'body', 'angle'].map(k => x?.[k] ?? '')), was = current.gear; setup.gear = current.gear = me1.gears[name];
     if (seen(was) !== seen(current.gear) && frames.length) return again1();
     amend({ gear: current.gear });
-  } else hint(true);
+  } else { hint(true); if (mode === 'done' && current && name === key) status('This setup is for your next set. To correct the set below, use Setup in its result.'); }
   progress();
 }
 const again1 = () => { const shown = !$('transport').hidden, was = current; setup.id = baseId(); if (finish(setup.source)) video(shown); else { was.up = 0; was.rev = (was.rev ?? 0) + 1; save(); push(); } };
-$('gearb').onclick = openGear;
+$('gearb').onclick = () => openGear();
 function tab(name) { document.body.dataset.tab = name; $('tabs').querySelectorAll('button').forEach(b => b.dataset.go === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (name !== 'train') v.pause(); progress(); history(); body(); scrollTo({ top: 0 }); }
 function sub(id) { const a = id.split('/')[0] + '/'; document.querySelectorAll(`[data-part^="${a}"]`).forEach(e => e.classList.toggle('off', e.dataset.part !== id)); document.querySelectorAll(`[data-sub^="${a}"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.sub === id)); if (id !== 'train/set') v.pause(); progress(); body(); scrollTo({ top: 0 }); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-sub]'); if (b) { sub(b.dataset.sub); if ('go2' in b.dataset) tab('settings'); } });
@@ -740,7 +742,7 @@ document.querySelector('section[data-in="body"]').addEventListener('click', e =>
   else mark({ id: 'feel-' + part1.replace(/ /g, '-'), kind: 'feel', m: part1, s: b.dataset.feel, date: now(), up: 0 });
 });
 
-const setText = s => `${s.weight ? `${s.weight} lb × ` : ''}${s.kind === 'hold' ? `${Math.round(s.total)} s` : `${s.reps}${s.weight ? '' : ' reps'}`}${s.arm === 'left' ? ' left' : s.arm === 'right' ? ' right' : ''}${s.what ? `, ${s.what}${s.what === 'drop' ? ' set' : ''}` : ''}${s.rir != null ? `, ${s.rir} left in the tank` : ''}${s.score != null ? `, form ${s.score}/100` : ''}${s.lower ? `, ${s.lower} s down` : ''}${s.fix ? `, fix: ${s.fix.toLowerCase()}` : ''}`;
+const setText = s => `${s.weight ? `${s.weight} lb × ` : ''}${timed(s) ? `${Math.round(s.total)} s` : `${s.reps}${s.weight ? '' : ' reps'}`}${s.arm === 'left' ? ' left' : s.arm === 'right' ? ' right' : ''}${s.what ? `, ${s.what}${s.what === 'drop' ? ' set' : ''}` : ''}${s.rir != null ? `, ${s.rir} left in the tank` : ''}${s.score != null ? `, form ${s.score}/100` : ''}${s.lower ? `, ${s.lower} s down` : ''}${s.fix ? `, fix: ${s.fix.toLowerCase()}` : ''}`;
 const oneText = s => `${s.date} ${s.exercise}: ${setText(s)}${gearText(s.gear) ? ` (${gearText(s.gear)})` : ''}`;
 function dayText() {
   const d = now(), d1 = dayOf(), rows = d1?.rows ?? [], done = sets.filter(s => s.date === d), out = [`${!d1 ? 'Workout' : d1.own ? d1.name : `Day ${today}, ${d1.name}`}, ${d}`];
@@ -798,14 +800,15 @@ $('typed').firstElementChild.onsubmit = e => {
   const L = LIFTS[$('lift').value], n = Math.round(+$('tr').value), sec = +$('ts').value, at = new Date(), hold1 = L.kind === 'hold';
   if (!$('typed').querySelector('form').checkValidity() || (hold1 ? !(sec > 0) : L.kind === 'log' ? !(sec > 0 || n > 0) : !(n > 0))) { $('terr').textContent = hold1 ? 'Enter the seconds.' : L.kind === 'log' ? 'Enter the reps or the seconds.' : 'Enter the reps as a whole number.'; return; }
   const c = { id: at.toISOString().replace(/[^0-9]/g, ''), at: at.toISOString(), date: day(at), exercise: L.name, weight: lb($('tw')), kind: hold1 ? 'hold' : L.kind === 'log' ? 'log' : L.kind, reps: hold1 ? 1 : n || 1, source: 'typed', fix: '', arm: $('tal').hidden ? 'both' : $('ta').value, gear: tidyGear(gearOf(L.name)), what: $('tk').value };
-  if (sec > 0) Object.assign(c, { total: sec, best: sec }); if ($('ti').value) c.rir = +$('ti').value;
+  if (sec > 0) Object.assign(c, { total: sec, best: sec }); if (L.kind === 'log' && sec > 0) c.timed = n > 0 ? 0 : 1; if ($('ti').value) c.rir = +$('ti').value;
   c.set = 1 + sets.filter(x => x.date === c.date && x.exercise === c.exercise).reduce((m, x) => Math.max(m, x.set || 0), 0);
   $('typed').close(); $('weight').value = c.weight ?? ''; typed = false;
-  sets.push(c); if (save()) status(`Saved: ${c.weight ? c.weight + ' lb × ' : ''}${hold1 ? sec + ' s' : c.reps}.`); push(); refresh(); restFor(L.name);
+  sets.push(c); if (save()) status(`Saved: ${c.weight ? c.weight + ' lb × ' : ''}${timed(c) ? Math.round(sec) + ' s' : c.reps}.`); push(); refresh(); restFor(L.name);
 };
 $('all').onclick = async () => { const t = sets.map(logLine).join('\n'); try { await navigator.clipboard.writeText(t); $('all').textContent = `Copied ${sets.length} sets`; } catch { note('The browser blocked the copy.'); } };
 let every = local.get('every', '1'), open2 = '', most1 = 40;
-const armName = a => a === 'left' ? 'left arm' : a === 'right' ? 'right arm' : '', brief = s => `${s.weight ? s.weight + ' lb × ' : ''}${s.kind === 'hold' ? Math.round(s.total) + ' s' : s.reps + (s.weight ? '' : ' reps')}${s.arm === 'left' || s.arm === 'right' ? ', ' + (LIFTS[s.exercise]?.anyLeg ? s.arm : armName(s.arm)) : ''}`;
+const timed = s => s.kind === 'hold' || (s.kind === 'log' && s.total > 0 && !!(s.timed ?? s.reps < 2));
+const armName = a => a === 'left' ? 'left arm' : a === 'right' ? 'right arm' : '', brief = s => `${s.weight ? s.weight + ' lb × ' : ''}${timed(s) ? Math.round(s.total) + ' s' : s.reps + (s.weight ? '' : ' reps')}${s.arm === 'left' || s.arm === 'right' ? ', ' + (LIFTS[s.exercise]?.anyLeg ? s.arm : armName(s.arm)) : ''}`;
 const dayName = d => { const n = days2(d); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', ...(d.slice(0, 4) === now().slice(0, 4) ? {} : { year: 'numeric' }) }); };
 function history() {
   const name = $('lift').value, p = (every ? sets : pastOf(name)).slice().reverse(), by = new Map(); $('only').textContent = name;
@@ -813,7 +816,7 @@ function history() {
   for (const s of p.slice(0, most1)) by.set(s.date, [...(by.get(s.date) ?? []), s]);
   const pick1 = (label, k, a, now1) => `<div class="seg" role="group" aria-label="${label}"><span class="note">${label}</span>${a.map(([x, t]) => `<button data-h="${k}" data-x="${x}" aria-pressed="${now1 === x}">${t}</button>`).join('')}</div>`;
   const only = sets.filter(x => lost.has(x.id)).length;
-  $('rows').innerHTML = (!p.length ? `<p>${every ? 'No sets saved yet. Film a set or log one in Train.' : 'No sets saved for this exercise yet.'}</p>` : [...by].map(([d, a]) => `<h3 class="day">${esc(dayName(d))}</h3>${a.map(s => { const on = s.id === open2; return `<button class="pick" data-set="${esc(s.id)}" aria-expanded="${on}"><span><b>${esc(s.exercise)}</b><small>${esc(brief(s))}${s.what ? ', ' + esc(s.what) : ''}${s.source === 'typed' ? '' : ' · ' + esc(result(s))}</small></span><span class="note">${on ? 'Close' : 'Edit'}</span></button>${!on ? '' : `<div class="set1">${s.fix ? `<p class="note">Fix first: ${esc(s.fix)}.${s.lower ? ` Lowering ${esc(s.lower)} s.` : ''}</p>` : ''}${s.kind === 'hold' ? '' : `<div class="seg"><span class="note">Reps</span><button data-h="reps" data-x="-1" aria-label="One rep less">−</button><b class="num">${esc(s.reps)}</b><button data-h="reps" data-x="1" aria-label="One rep more">+</button></div>`}<label class="seg"><span class="note">Weight</span><input data-h="weight" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${esc(s.weight ?? '')}"> lb</label>${twoSided(LIFTS[s.exercise] ?? { cue: '' }) ? pick1('Side', 'arm', [['left', 'Left'], ['right', 'Right'], ['both', 'Both']], s.arm ?? 'both') : ''}${pick1('Kind', 'what', [['', 'Working'], ['warm-up', 'Warm-up'], ['drop', 'Drop']], s.what ?? '')}<button class="del" data-del="${esc(s.id)}">Delete this set</button></div>`}`; }).join('')}`).join('') + (p.length > most1 ? `<button id="older" style="width:100%;margin-top:12px">Show older sets</button>` : '')
+  $('rows').innerHTML = (kept || db ? '' : '<p style="color:var(--warn)">Your last change is NOT saved: the storage of this browser is full or blocked. Save a backup file now: Settings, Copy.</p>') + (!p.length ? `<p>${every ? 'No sets saved yet. Film a set or log one in Train.' : 'No sets saved for this exercise yet.'}</p>` : [...by].map(([d, a]) => `<h3 class="day">${esc(dayName(d))}</h3>${a.map(s => { const on = s.id === open2; return `<button class="pick" data-set="${esc(s.id)}" aria-expanded="${on}"><span><b>${esc(s.exercise)}</b><small>${esc(brief(s))}${s.what ? ', ' + esc(s.what) : ''}${s.source === 'typed' ? '' : ' · ' + esc(result(s))}</small></span><span class="note">${on ? 'Close' : 'Edit'}</span></button>${!on ? '' : `<div class="set1">${s.fix ? `<p class="note">Fix first: ${esc(s.fix)}.${s.lower ? ` Lowering ${esc(s.lower)} s.` : ''}</p>` : ''}${timed(s) ? `<div class="seg"><span class="note">Seconds</span><button data-h="total" data-x="-5" aria-label="5 seconds less">−</button><b class="num">${Math.round(s.total)}</b><button data-h="total" data-x="5" aria-label="5 seconds more">+</button></div>` : `<div class="seg"><span class="note">Reps</span><button data-h="reps" data-x="-1" aria-label="One rep less">−</button><b class="num">${esc(s.reps)}</b><button data-h="reps" data-x="1" aria-label="One rep more">+</button></div>`}<label class="seg"><span class="note">Weight</span><input data-h="weight" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${esc(s.weight ?? '')}"> lb</label>${twoSided(LIFTS[s.exercise] ?? { cue: '' }) ? pick1('Side', 'arm', [['left', 'Left'], ['right', 'Right'], ['both', 'Both']], s.arm ?? 'both') : ''}${pick1('Kind', 'what', [['', 'Working'], ['warm-up', 'Warm-up'], ['drop', 'Drop']], s.what ?? '')}<button class="del" data-del="${esc(s.id)}">Delete this set</button></div>`}`; }).join('')}`).join('') + (p.length > most1 ? `<button id="older" style="width:100%;margin-top:12px">Show older sets</button>` : '')
   ) + (bin().length ? `<details><summary>Deleted sets (${bin().length})</summary>${bin().map(s => `<button class="pick" data-back="${esc(s.id)}"><span><b>${esc(s.exercise)}</b><small>${esc(s.date)}, ${esc(brief(s))}</small></span><span class="note">Put back</span></button>`).join('')}<p class="note">The last 50 sets that you deleted in this browser.</p></details>` : '');
 }
 const bin = () => { const a = local.get('bin', []); return (Array.isArray(a) ? a : []).map(tidy).filter(x => x?.id && !sets.some(s => s.id === x.id)); };
@@ -826,6 +829,7 @@ document.querySelector('[data-part="history/sets"]').addEventListener('click', e
   else if (b.dataset.resend) { for (const x of sets) if (lost.has(x.id)) { x.up = 0; x.rev = (x.rev ?? 0) + 1; } lost.clear(); save(); push(); refresh(); }
   else if (b.dataset.back) unbury(bin().find(x => x.id === b.dataset.back));
   else if (s && b.dataset.h === 'reps') { const n = s.reps + +b.dataset.x; if (n > 0) amend({ ...(s.source === 'typed' ? {} : { counted: s.counted ?? s.reps }), reps: n }, s); $('rows').querySelector(`[data-h="reps"][data-x="${b.dataset.x}"]`)?.focus({ preventScroll: true }); }
+  else if (s && b.dataset.h === 'total') { const n = Math.round(s.total) + +b.dataset.x; if (n > 0) amend({ total: n, ...(s.source === 'typed' ? { best: n } : { best0: s.best0 ?? s.best ?? n, best: Math.min(s.best0 ?? s.best ?? n, n) }) }, s); $('rows').querySelector(`[data-h="total"][data-x="${b.dataset.x}"]`)?.focus({ preventScroll: true }); }
   else if (s && b.dataset.h) { amend({ [b.dataset.h]: b.dataset.x }, s); $('rows').querySelector(`[data-h="${b.dataset.h}"][data-x="${b.dataset.x}"]`)?.focus({ preventScroll: true }); }
 });
 $('rows').addEventListener('change', e => { const s = sets.find(x => x.id === open2); if (e.target.dataset.h === 'weight' && s && e.target.reportValidity()) { const weight = lb(e.target); setTimeout(() => { if (sets.includes(s)) amend({ weight }, s); }, 300); } });
@@ -846,7 +850,7 @@ const pack1 = () => JSON.stringify({ formcheck: 1, date: now(), sets: sets.map((
 $('save1').onclick = async () => {
   const filename = `form-check-${now()}.json`, data = new Blob([pack1()], { type: 'application/json' }), done = t => { $('saved1').textContent = t; };
   try {
-    if (saver) { await saver.save({ filename, data }); return done(`Saved: ${filename}, ${sets.length} sets.`); }
+    if (saver) { await saver.save({ filename, data }); return done(`${filename}, ${sets.length} sets. Look in your files or downloads if it is there.`); }
     if (false) { await navigator.clipboard.writeText(pack1()); return done('This app cannot save files, so the backup is in your clipboard. Paste it into a note.'); }
     const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); done(`Look in your downloads for ${filename}. ${sets.length} sets.`);
   } catch { done('The backup was not saved.'); }
@@ -908,7 +912,7 @@ function reset() {
   if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
   if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
   mode = 'idle'; loose = false; tapAt = null; parts = []; frames = []; R = { reps: [] }; lastDraw = ''; current = null; $('answer').textContent = $('down').textContent = $('who').textContent = ''; document.body.classList.remove('mirror');
-  $('later').hidden = true; $('stop').textContent = 'Stop'; $('stop').classList.remove('go');
+  $('later').hidden = $('next1').hidden = $('nopick').hidden = true; $('stop').textContent = 'Stop'; $('stop').classList.remove('go');
   for (const id of ['transport', 'sum', 'under', 'stage', 'stop', 'tools', 'gauge']) $(id).hidden = true; $('how').hidden = false;
   $('slow').setAttribute('aria-pressed', false); $('slow').classList.remove('go'); $('seek').value = 0;
   key = $('lift').value; setup = { at: new Date(), weight: lb($('weight')), cm: heightCm(), body: bodyCm() };
@@ -934,7 +938,7 @@ async function film() {
     if (!navigator.mediaDevices) throw new DOMException('', 'NotAllowedError');
     const [stream, other] = await openCamera();
     if (me !== run) { stream.getTracks().forEach(x => x.stop()); return; }
-    v.srcObject = stream; tab('train');
+    v.srcObject = stream; tab('train'); sub('train/set');
     $('stage').hidden = $('hud').hidden = $('flip').hidden = false; $('force').hidden = $('allow').hidden = true; $('fov').hidden = !other; $('fov').textContent = other ?? ''; document.body.classList.add('live'); document.body.classList.toggle('mirror', $('cam').value === 'user');
     $('count').textContent = ''; show('Loading the pose model');
     await v.play();
@@ -953,12 +957,12 @@ async function film() {
   wake = lock; mode = 'aim';
   const focus = pastOf(key).at(-1)?.fix, recent = [], mate = sets.filter(s => s.exercise === key && s.date === now()).at(-1);
   const match = twoSided(L) && weak() !== 'none' && mate?.arm === weak() && worked(mate) ? mate.reps : 0;
-  let start = 0, first = 0, last = -1, good = 0, spoke = 0, told = '', nextLook = 0, said = 0, cued = -9, warned = false, offEnd = 0, row = 0, seenAt = 0, movedAt = 0, repAt = 0, broken = 0, fresh = performance.now(), him = null, seen1 = [], busy = false, missTap = 0, side1 = 0, asked = false, heard = '';
+  let start = 0, first = 0, last = -1, good = 0, spoke = 0, told = '', nextLook = 0, said = 0, cued = -9, warned = false, offEnd = 0, row = 0, seenAt = 0, movedAt = 0, repAt = 0, broken = 0, fresh = performance.now(), him = null, seen1 = [], busy = false, missTap = 0, side1 = 0, asked = false, heard = '', size1 = '';
   const here = pastOf(key).at(-1)?.wrongView;
   const one = perArm(L), SIDE = { left: 'Left', right: 'Right' };
   const begin = async () => {
     if (busy) return; busy = true; await stay(him, 0, seen1.length > 1 || !!tapAt).catch(() => {}); if (me !== run) return; busy = false;
-    mode = 'live'; $('who').textContent = ''; $('force').hidden = $('flip').hidden = $('fov').hidden = true; start = seenAt = movedAt = performance.now();
+    mode = 'live'; $('who').textContent = ''; $('force').hidden = $('flip').hidden = $('fov').hidden = true; start = seenAt = movedAt = repAt = performance.now(); size1 = v.videoWidth + 'x' + v.videoHeight;
     const head = match ? `Go. ${other(weak())} side: ${match} reps` : 'Go'; say(head); if (focus) say(`${head}. Focus: ${focus}`, 'cue');
     show(match ? `The ${other(weak())} side: ${match} reps` : focus ? `Focus: ${focus}` : cues[key]?.do?.[0] ?? 'Go'); $('count').textContent = '0';
     try {
@@ -1023,6 +1027,7 @@ async function film() {
     }
     if (mode === 'aim' && (now - fresh > 10000 || broken > 30)) { reset(); status('The camera stopped. Tap "Film this set" again.'); return; }
     if (v.currentTime === last || !v.videoWidth) return;
+    if (mode === 'live' && size1 !== v.videoWidth + 'x' + v.videoHeight) { const t = 'The phone was turned, so I ended the set there.'; endSet().then(() => { if (me === run) status(`${t} ${$('status').textContent}`.trim()); }); return; }
     last = v.currentTime; fresh = now; if (busy) return;
     try {
       if (mode === 'aim') {
@@ -1049,11 +1054,11 @@ async function endSet() {
   const blob = rec?.file;
   stopCamera();
   const good = finish('camera'); if (good) restFor(key);
-  const lost = () => { if (me === run && current) status('The numbers are saved. This browser did not record the video.'); };
+  const lost = () => { if (me === run && current) status(kept || db ? 'The numbers are saved. This browser did not record the video.' : 'This set is NOT saved: the storage of this browser is full or blocked. Tap "Copy" and paste it in a note.'); };
   if (!blob) return lost();
   const file = await Promise.race([blob, wait(20000)]);
   if (me !== run || !file?.size) return lost();
-  setup.file = file; if ($('redo2')) $('redo2').hidden = false; v.src = blobUrl = URL.createObjectURL(file); v.load();
+  setup.file = file; if ($('redo2')) { $('redo2').hidden = false; keepable(); $('keep0').hidden = $('keep').hidden; } v.src = blobUrl = URL.createObjectURL(file); v.load();
   await Promise.race([new Promise(done => { v.onloadeddata = done; }), wait(3000)]);
   if (me !== run) return;
   if (!isFinite(v.duration)) { v.currentTime = 1e7; await Promise.race([new Promise(done => { v.ondurationchange = done; }), wait(3000)]); }
@@ -1083,13 +1088,14 @@ async function check(url, file, again) {
     for (const t of [0, 1, 2, 4, 8, 12]) { if (t && t >= v.duration - 1) break; from = t + 0.001; await goTo(from); if (me !== run) return; q = people(); ctx.drawImage(v, 0, 0); crowd(q); if (q.him) break; }
     const later = () => from + 3 <= v.duration;
     if (q.all.length > 1 || again || (!q.him && later())) {
-      mode = 'pick'; $('stop').textContent = 'This is me: start'; $('stop').classList.add('go'); const ask = () => status(q.him ? 'I follow the person in colour. Not you? Tap yourself on the picture. Then tap the button.' : 'I see nobody here. Go on in the video until you are in the picture.'); ask(); $('stage').scrollIntoView({ block: 'nearest' });
+      mode = 'pick'; $('stop').textContent = 'This is me: start'; $('stop').classList.add('go'); const ask = () => status(q.him ? 'I follow the person in colour. Not you? Tap yourself on the picture. Then tap the button.' : 'I see nobody here. Go on in the video until you are in the picture.'); ask(); $('nopick').hidden = false; $('stage').scrollIntoView({ block: 'nearest' }); const more = () => { $('next1').hidden = q.all.length < 2; }; more();
+      $('next1').onclick = () => { if ($('later').disabled) return; q = { all: q.all, him: q.all[(q.all.indexOf(q.him) + 1) % q.all.length] }; ctx.drawImage(v, 0, 0); crowd(q); status('I follow the person in colour. If that is you, tap the button.'); };
       await new Promise(done => {
-        setup.look = () => { if ($('later').disabled) return; const z = people(q.him && place(q.him)); if (z.missed) status('I found nobody there. Tap your chest, or cut the video to a part where you are alone.'); else { q = z; status('I follow the person in colour. If that is you, tap the button.'); } ctx.drawImage(v, 0, 0); crowd(q); };
+        setup.look = () => { if ($('later').disabled) return; const z = people(q.him && place(q.him)); if (z.missed) status('I found nobody there. Tap your chest, or cut the video to a part where you are alone.'); else { q = z; status('I follow the person in colour. If that is you, tap the button.'); } ctx.drawImage(v, 0, 0); crowd(q); more(); };
         setup.start = () => { if ($('later').disabled) return; if (q.him) done(); else ask(); }; $('later').disabled = false; $('later').hidden = !later();
-        $('later').onclick = async () => { $('later').disabled = true; from += 2; await goTo(from); if (me !== run) return; tapAt = null; q = people(); ctx.drawImage(v, 0, 0); crowd(q); ask(); $('later').disabled = false; $('later').hidden = !later(); };
+        $('later').onclick = async () => { $('later').disabled = true; from += 2; await goTo(from); if (me !== run) return; tapAt = null; q = people(); ctx.drawImage(v, 0, 0); crowd(q); ask(); more(); $('later').disabled = false; $('later').hidden = !later(); };
       });
-      if (me !== run) return; mode = 'tracking'; $('later').hidden = true; $('stop').textContent = 'Stop'; $('stop').classList.remove('go');
+      if (me !== run) return; mode = 'tracking'; $('later').hidden = $('next1').hidden = $('nopick').hidden = true; $('stop').textContent = 'Stop'; $('stop').classList.remove('go');
     }
     if (q.him) await stay(q.him, from, q.all.length > 1 || !!tapAt); if (me !== run) return;
     if (!q.him) throw new Error('I see no person in the first seconds');
@@ -1128,7 +1134,8 @@ async function check(url, file, again) {
 }
 
 function finish(source) {
-  setup.gear = tidyGear(gearOf(key)); const L1 = tuned(key, setup.gear);
+  if (setup.gk !== key) { setup.gk = key; setup.gear = tidyGear(gearOf(key)); }
+  const L1 = tuned(key, setup.gear);
   R = analyze(frames, L1, setup.body, true, loose); const base1 = setup.id ?? setup.at.toISOString().replace(/[^0-9]/g, ''), two = R.other && summary(R.other) ? R.other : null;
   mode = 'done'; $('stop').hidden = true; setup.source = source;
   const s = summary(R);
@@ -1136,12 +1143,12 @@ function finish(source) {
     const r = frames.length > 5 && view.width ? ready(frames, L1, view.width, view.height) : null;
     current = null; $('stage').hidden = $('under').hidden = $('transport').hidden = true; status('');
     const off = R.off?.length;
-    $('sum').innerHTML = `<p class="warn"><b>${off ? `${off} ${off > 1 ? 'movements' : 'movement'} seen, none counted as ${esc(key)}` : `No reps found for ${esc(key)}`}.</b> ${off ? `Why: ${esc(R.off.at(-1).why)}.` : !r ? 'I could not see a person in the picture.' : r.ok ? 'If you did another exercise, choose it at the top and check this set again.' : esc(r.say)}</p><div class="row"><button id="as" class="go" hidden></button><button id="again" class="go">Film again</button></div>${off ? '<button id="anyway" style="width:100%">It was the right exercise: count them</button>' : ''}<button id="redo2" style="width:100%;margin-top:8px" ${setup.file ? '' : 'hidden'}>Wrong person? Read the video again</button>`;
+    $('sum').innerHTML = `<p class="warn"><b>${off ? `${off} ${off > 1 ? 'movements' : 'movement'} seen, none counted as ${esc(key)}` : `No reps found for ${esc(key)}`}.</b> ${off ? `Why: ${esc(R.off.at(-1).why)}.` : !r ? 'I could not see a person in the picture.' : r.ok ? 'If you did another exercise, choose it at the top and check this set again.' : esc(r.say)}</p><div class="row"><button id="as" class="go" hidden></button><button id="again" class="go">Film again</button></div>${off ? '<button id="anyway" style="width:100%">It was the right exercise: count them</button>' : ''}<button id="redo2" style="width:100%;margin-top:8px" ${setup.file ? '' : 'hidden'}>Wrong person? Read the video again</button><div class="row" style="margin-top:8px"><button id="byhand">Log it yourself</button><button id="keep0" hidden>Save the video</button></div>`; keepable(); $('keep0').hidden = $('keep').hidden; $('keep0').onclick = () => $('keep').click(); $('byhand').onclick = () => $('type').click();
     $('sum').hidden = false; $('how').hidden = true; $('again').onclick = film; $('redo2').onclick = again2; $('as').onclick = recheck; if (off) { $('anyway').onclick = force; guess(); } offer(); say(off ? 'No reps counted' : 'No reps found'); return false;
   }
   const old = sets.filter(x => x.id.replace(/-2$/, '') === base1);
   if (!two && sets.some(x => x.id === base1 + '-2')) bury(base1 + '-2');
-  parts = (two ? [R, two] : [R]).map((q, k) => record(q, summary(q), k ? base1 + '-2' : base1, source, two ? old.find(x => x.arm === q.arm) : old.find(x => x.id === base1), !!two));
+  parts = (two ? [R, two] : [R]).map((q, k) => record(q, summary(q), k ? base1 + '-2' : base1, source, two || old.length > 1 ? old.find(x => x.arm === q.arm) : old.find(x => x.id === base1), !!two));
   ({ R, current } = parts[0]); status(''); save(); showSummary(s, parts[0].before); offer(); push(); refresh();
   const word = s.kind === 'reps' ? 'reps' : s.kind === 'jump' ? 'jumps' : 'holds', n = two ? parts.map(q => `${q.current.arm} ${q.current.reps}`).join(', ') : `${s.reps} ${word}`;
   say(`Set done. ${n}.`); say(`Set done. ${n}. ${s.odd ? '' : s.fix ? 'Next set: ' + s.fix : s.tally ? '' : s.clean ? 'Clean set' : s.kind === 'reps' && !s.badView && s.scored ? 'No repeated fault' : ''}`, 'cue');
@@ -1154,7 +1161,7 @@ const baseId = () => current?.id.replace(/-2$/, '') ?? setup.id;
 function part2(k) { const z = parts[k]; if (!z || !sets.includes(z.current)) return; ({ R, current } = z); showSummary(summary(R), z.before); offer(); lastDraw = ''; if (R.m) draw(R.reps[0].i0); }
 function record(R, s, id, source, twin, split) {
   const d1 = x => Math.round(x * 10) / 10, before = likeNow(key).filter(x => x.id.replace(/-2$/, '') !== id.replace(/-2$/, '') && when(x) < when({ date: day(setup.at), at: setup.at.toISOString() }) && (!s.arm || (x.arm ?? 'both') === s.arm)).at(-1), date = day(setup.at);
-  const current = { id, at: setup.at.toISOString(), date, exercise: key, weight: setup.weight, kind: s.kind, reps: s.reps, source, view: R.view, fix: s.fix ?? '', height: Math.round(setup.cm), gear: setup.gear, what: '' };
+  const current = { id, at: setup.at.toISOString(), date, exercise: key, weight: twin?.exercise === key ? twin.weight ?? null : setup.weight, kind: s.kind, reps: s.reps, source, view: R.view, fix: s.fix ?? '', height: Math.round(setup.cm), gear: setup.gear, what: '' };
   if (s.kind === 'reps') Object.assign(current, { scored: s.scored, score: s.badView || s.odd || s.tally || !s.scored ? null : s.avg, repScores: R.reps.map(r => score(r)), ...(s.scored ? { lower: d1(s.lower), lift: d1(s.lift), kept: s.kept, slower: s.slower, fixReps: s.fixReps, next: s.next, arm: s.arm, repDown: R.reps.map(r => d1(r.f.ecc)), repUp: R.reps.map(r => d1(r.f.con)), repHigh: R.reps.map(r => Math.round(r.f.hi)), repLow: R.reps.map(r => Math.round(r.f.lo)), wrongView: !!s.badView, wrongLift: !!s.odd, skipped: R.off?.length ?? 0, unsure: !!R.unsure, failedRep: !!R.failed } : {}), ...(s.scored && !s.badView && !s.odd ? { high: Math.round(s.hi), low: Math.round(s.lo) } : {}) });
   if (s.kind === 'jump') Object.assign(current, { best: d1(s.best), drop: Math.round(s.drop), jumps: R.reps.map(r => d1(r.cm)) });
   if (s.kind === 'hold') Object.assign(current, { total: d1(s.total), best: d1(s.best), ahead: d1(s.ahead) });
@@ -1213,9 +1220,9 @@ function replay() {
   };
   loop();
 }
-let saver = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
+let saver = { save: async ({ filename, data }) => { const f = new File([data], filename, { type: data.type }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }); const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
 const keepable = () => { $('redo').hidden = !setup.file; $('keep').hidden = !setup.file || !!setup.file.name; };
-$('keep').onclick = async () => { if (setup.file) await saver.save({ filename: `${current?.date ?? now()}-${key.replace(/[^\w]+/g, '-')}.${/webm/.test(setup.file.type) ? 'webm' : 'mp4'}`, data: setup.file }); };
+$('keep').onclick = async () => { if (setup.file) try { await saver.save({ filename: `${current?.date ?? now()}-${key.replace(/[^\w]+/g, '-')}.${/webm/.test(setup.file.type) ? 'webm' : 'mp4'}`, data: setup.file }); } catch { $('answer').textContent = 'The video was not saved.'; } };
 function amend(x, s = current) { Object.assign(s, x); s.up = 0; s.rev = (s.rev ?? 0) + 1; save(); push(); refresh(); }
 const span2 = ([a, b]) => b > 8 ? `${a} or more` : a === b ? String(a) : `${a} to ${b}`;
 function effortText(e) {
@@ -1232,11 +1239,11 @@ function edit() {
     + (twoSided(LIFTS[key]) ? `<div class="seg" role="group" aria-label="Side" style="margin-top:8px"><span class="note">Side</span>${['left', 'right', 'both'].map(a => `<button data-arm="${a}" aria-pressed="${(c.arm ?? 'both') === a}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}</div>` : '')
     + `<details><summary>Setup and kind of set${c.what ? ': ' + c.what : ''}</summary><div class="seg" role="group" aria-label="Kind of set" style="margin-top:8px"><span class="note">This was a</span>${[['', 'Working set'], ['warm-up', 'Warm-up'], ['drop', 'Drop set']].map(([k, t]) => `<button data-what="${k}" aria-pressed="${(c.what ?? '') === k}">${t}</button>`).join('')}</div>`
     + `<button id="gear2" style="width:100%;margin-top:8px;text-align:left">Setup: ${esc(gearText(c.gear) || 'not chosen')} <span class="note">Change</span></button>${rangeButton(c)}</details>`
-    + (old > 0 && worked(c) && !gearOf(key).load?.includes('Help') && mine1 > old * 1.001 ? `<p class="ok"><b>New best set:</b> ${w} lb × ${c.reps}, about ${Math.round(mine1)} lb for one rep. Before: ${Math.round(old)} lb.</p>` : '') + (next ? `<button id="nextup" class="go" style="width:100%;margin-top:10px">Next exercise: ${esc(next)}</button>` : '');
+    + (old > 0 && worked(c) && !c.gear?.load?.includes('Help') && mine1 > old * 1.001 ? `<p class="ok"><b>New best set:</b> ${w} lb × ${c.reps}, about ${Math.round(mine1)} lb for one rep. Before: ${Math.round(old)} lb.</p>` : '') + (next ? `<button id="nextup" class="go" style="width:100%;margin-top:10px">Next exercise: ${esc(next)}</button>` : '');
   const e = LIFTS[key].kind === 'reps' && R.sig ? effort(R, LIFTS[key], likeNow(key, c.gear).filter(x => x.id !== c.id), c.rir ?? null) : null, box = $('effort'); box.hidden = !e || !worked(c);
   if (e) { box.className = e.broke || e.doubt || (e.way !== 'ok' && e.from !== 'speed') ? 'warn' : e.way === 'ok' ? 'ok' : ''; box.innerHTML = effortText(e); }
   $('fixes').querySelector('details').open = open1; $('fixes').querySelector('details').ontoggle = e => { openId = e.target.open ? current?.id : ''; };
-  $('gear2').onclick = () => { if ($('lift').value !== key) { $('lift').value = key; pick(); } openGear(); };
+  $('gear2').onclick = () => { if ($('lift').value !== key) { $('lift').value = key; pick(); } openGear(true); };
   if (next) $('nextup').onclick = () => { reset(); choose(next); scrollTo({ top: 0 }); };
 }
 function rangeButton(c) {
@@ -1377,8 +1384,8 @@ function chart(i) {
   for (let k = 0; k <= i && k < len; k++) { c.fillStyle = m.v[k] >= 0 ? '#19dcef' : '#ff5c9c'; const h = Math.abs(m.v[k]) / peak * 66; c.fillRect(X(k), 228 - h, Math.max(2, W / len), h); }
 }
 
-$('go').onclick = film; $('end').onclick = endSet; $('stop').onclick = () => { if (mode === 'pick') return setup.start(); reset(); status('Stopped.'); };
-const again2 = $('redo').onclick = () => { if (setup.file && mode === 'done') check(URL.createObjectURL(setup.file), setup.file, { at: setup.at, weight: setup.weight, id: baseId(), source: setup.source }); };
+$('go').onclick = film; $('end').onclick = endSet; $('nopick').onclick = () => { reset(); status('Cancelled.'); }; $('stop').onclick = () => { if (mode === 'pick') return setup.start(); reset(); status('Stopped.'); };
+const again2 = $('redo').onclick = () => { if (setup.file && mode === 'done') check(URL.createObjectURL(setup.file), setup.file, { at: setup.at, weight: setup.weight, id: baseId(), source: setup.source, gear: setup.gear, gk: setup.gk }); };
 $('fov').onclick = () => { $('cam').value = $('cam').value === 'wide' ? 'environment' : 'wide'; $('cam').onchange(); film(); };
 $('flip').onclick = () => { $('cam').value = $('cam').value === 'user' ? local.get('back', 'wide') : (local.set('back', $('cam').value), 'user'); local.set('cam', $('cam').value); film(); };
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && $('weight').reportValidity()) check(URL.createObjectURL(f), f); };
@@ -1393,6 +1400,9 @@ document.addEventListener('click', e => { const b = e.target.closest?.('[data-gr
 addEventListener('storage', e => { if (e.key === 'fcf-sets' || e.key === 'fcf-gone') reread(); if (e.key === 'fcf-own') { syncOwn(); body(); hint(); workout(); } if (e.key === 'fcf-me') { takeMe(local.get('me')); hint(); } });
 $('fresh').textContent = `Everything you save stays in this browser. Nobody else can see it, also not the person who sent you this page. Sets, reps and cues are general advice from ${facts.read}, not medical advice.`;
 hint(true); history(); workout(); connect();
+{ const ua = navigator.userAgent, chat = /Instagram|FBAN|FBAV|Snapchat|musical_ly|TikTok|BytedanceWebview|Line\//i.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), icon = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  $('home').firstElementChild.textContent = chat ? 'You opened this page inside another app. The camera may not work here and your sets can get lost. Open the link in Safari or Chrome.' : `Before you save sets: tap Share, then "Add to Home Screen", and always open the page from that icon. Safari can delete the sets of a page that you did not use for 7 days.${sets.length ? ' The icon starts with an empty list: first save a backup file (Settings, Copy), then load it there.' : ''}`;
+  $('home').hidden = !(chat || (ios && !icon)) || local.get('home', 0) === 1; $('home').lastElementChild.onclick = () => { $('home').hidden = true; if (!chat) local.set('home', 1); }; }
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.formcheck = { check, get R() { return R; }, get mode() { return mode; } };
 </script>
