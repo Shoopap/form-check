@@ -208,13 +208,14 @@
       <div class="row" style="flex-wrap:wrap" id="opts">
         <label class="field">Height (in)<input id="height" type="number" inputmode="decimal" step="0.1" min="48" max="90" placeholder="68"></label>
         <label class="field">Voice<select id="voice"><option value="coach">Count and cues</option><option value="count">Count only</option><option value="beep">Soft sounds, no words</option><option value="off">Off</option></select></label>
-        <label class="field">Voice sound<select id="tone"><option value="">Natural voice, woman 1</option><option value="woman2">Natural voice, woman 2</option><option value="man">Natural voice, man</option><option value="butler">British butler</option><option value="phone">The phone's own voice</option></select></label>
+        <label class="field">Voice sound<select id="tone"><option value="">Natural voice, woman 1</option><option value="woman2">Natural voice, woman 2</option><option value="man">Natural voice, man</option><option value="butler">British butler</option></select></label>
         <button id="hear" style="flex:1 0 100%">Hear the voice</button>
         <p class="note" style="flex:1 0 100%">All voices are computer-made.</p>
-        <label class="field" style="flex:1 0 100%">iPhone on silent<select id="loud"><option value="">No voice, my music keeps playing</option><option value="1">Voice also on silent, my music stops</option></select></label>
-        <p class="note" style="flex:1 0 100%">No sound? Turn silent mode off, or choose "Voice also on silent". An iPhone does not allow both. Also turn the volume up.</p>
+        <p class="note" style="flex:1 0 100%">Your music keeps playing: the voice plays over it. No voice? Turn silent mode off and the volume up.</p>
         <label class="field">Camera<select id="cam"><option value="wide">Back, 0.5x if the phone has it</option><option value="environment">Back, 1x</option><option value="user">Front</option></select></label>
         <label class="field">Rest timer<select id="pause"><option value="auto">On</option><option value="off">Off</option></select></label>
+        <label class="field" style="flex:1 0 100%">Next set starts by itself<select id="hands"><option value="">No, I tap</option><option value="1">Yes, when the rest ends</option></select></label>
+        <p class="note" style="flex:1 0 100%">With "Yes", the camera opens for the next set. Want the video? Save it before the rest ends.</p>
         <label class="field">Weaker side goes first<select id="weak"><option value="none">No difference</option><option value="left">Left</option><option value="right">Right</option></select></label>
         <label class="field">Train big lifts for<select id="aim"><option value="size">Muscle size and looks</option><option value="strength">Strength</option></select></label>
       </div>
@@ -294,28 +295,17 @@ const inches = () => Math.min(90, Math.max(48, +$('height').value || 68)), heigh
 const bodyCm = () => ({ cm: heightCm(), ...Object.fromEntries(['arm', 'torso', 'thigh'].map(k => [k, $('l' + k).checkValidity() ? +$('l' + k).value * 2.54 : 0])) });
 const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|flo\b|fred|good news|grandma|grandpa|hysterical|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
-const SOFT = [/\bava\b/i, /allison/i, /\bzoe\b/i, /joelle|noelle/i, /samantha/i, /susan|nicky/i, /jenny|aria\b/i, /zira/i, /serena|\bkate\b|martha/i, /karen|catherine/i, /moira|tessa/i, /female/i];
-function tones() {
-  let all = []; try { all = speechSynthesis.getVoices(); } catch {}
-  const rank = v => { const i = SOFT.findIndex(x => x.test(v.name)); return (i < 0 ? 50 : i) - (/enhanced|premium|natural/i.test(v.name) ? 20 : 0) - (i < 0 && v.default ? 1 : 0); };
-  return all.filter(v => /^en\b/i.test(v.lang.replace('_', '-')) && v.localService !== false && !ODD.test(v.name)).sort((a, b) => rank(a) - rank(b));
-}
-function fillTones() {
-  const a = tones(), want = local.get('tone', ''), seen = new Set(), o = a.filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI));
-  $('tone').replaceChildren(new Option('Natural voice, woman 1', ''), new Option('Natural voice, woman 2', 'woman2'), new Option('Natural voice, man', 'man'), new Option('British butler', 'butler'), new Option("The phone's own voice, softest", 'phone'), ...o.map(v => new Option(`${v.name} (${v.lang.replace('_', '-')})`, v.voiceURI))); $('tone').value = want; if ($('tone').selectedIndex < 0) $('tone').value = '';
-}
 function say(text, kind = 'guide') {
   const how1 = $('voice').value; if (how1 === 'off' || (kind === 'cue' && !['coach', 'beep'].includes(how1)) || !text) return;
   hush(); if (how1 === 'beep') return beep(/^\d+$/.test(text) ? [660] : [520, 660]);
-  const w = VOICE(); if (!w) return speak(text); const me = turn1; talk(w === 'butler' ? butler(text, $('sex').value === 'men') : text, w).catch(() => { if (me === turn1) speak(text); });
+  const w = VOICE(), me = turn1; talk(w === 'butler' ? butler(text, $('sex').value === 'men') : text, w).catch(() => { if (me === turn1) beep([520, 660]); });
 }
-const VOICE = () => ({ '': 'woman', woman2: 'woman2', man: 'man', butler: 'butler' })[local.get('tone', '')];
-function speak(text) { try { const u = new SpeechSynthesisUtterance(text), a = tones(), v = a.find(x => x.voiceURI === local.get('tone')) ?? a[0]; if (v) u.voice = v; u.lang = v?.lang.replace('_', '-') ?? 'en-US'; u.rate = .95; u.pitch = 1.1; u.volume = .8; speechSynthesis.speak(u); } catch {} }
+const VOICE = () => ({ woman2: 'woman2', man: 'man', butler: 'butler' })[local.get('tone', '')] ?? 'woman';
 let audio1 = null, turn1 = 0, live1 = []; const tapes = {};
-function sound() { audio1 ??= new (window.AudioContext ?? window.webkitAudioContext)(); try { if (navigator.audioSession) navigator.audioSession.type = local.get('loud', '') ? 'playback' : 'ambient'; } catch {} if (audio1.state !== 'running') audio1.resume().catch(() => {}); return audio1; }
+const quiet1 = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} }; quiet1();
+function sound() { audio1 ??= new (window.AudioContext ?? window.webkitAudioContext)(); quiet1(); if (audio1.state !== 'running') audio1.resume().catch(() => {}); return audio1; }
 document.addEventListener('click', () => { if (audio1 && audio1.state !== 'running') sound(); }, true);
-function hush() { turn1++; for (const x of live1) try { x.stop(); } catch {} live1 = []; try { speechSynthesis.cancel(); } catch {} }
+function hush() { turn1++; for (const x of live1) try { x.stop(); } catch {} live1 = []; }
 const tape = w => tapes[w] ??= (async () => { const [{ CLIPS, BYTES }, r] = await Promise.all([import('./voices.js'), fetch(`voice-${w}.mp3`)]); if (!r.ok) throw new Error('no voice'); const all = await r.arrayBuffer(), at = new Map(); let n = 0; CLIPS.forEach((k, i) => at.set(k, [n, n += BYTES[w][i]])); if (n !== all.byteLength) throw new Error('voice file does not match'); return { all, at, done: new Map() }; })().catch(e => { delete tapes[w]; throw e; });
 async function talk(text, w) {
   const c = sound(), me = turn1; if (c.state !== 'running') { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 500))]); if (c.state !== 'running') throw new Error('sound is blocked'); }
@@ -435,7 +425,7 @@ const connect = () => linking ??= link().finally(() => { linking = null; });
 async function link() { note(kept ? `${sets.length} ${sets.length === 1 ? 'set' : 'sets'} saved in this browser. Nobody else can see them.` : 'This browser blocks storage. Use "Copy" after each set.'); }
 async function push() { connect(); }
 if (!local.get('cam05')) { local.set('cam05', 1); if (local.get('cam') === 'environment') local.set('cam', 'wide'); if (local.get('back') === 'environment') local.set('back', 'wide'); }
-const OPTS = ['height', 'cam', 'voice', 'pause', 'weak', 'aim', 'sex', 'age', 'larm', 'ltorso', 'lthigh'];
+const OPTS = ['height', 'cam', 'voice', 'pause', 'hands', 'weak', 'aim', 'sex', 'age', 'larm', 'ltorso', 'lthigh'];
 for (const id of OPTS) { const s = local.get(id); if (s) $(id).value = s; if (!$(id).value && $(id).options) $(id).selectedIndex = 0; }
 $('lift').value = Object.hasOwn(LIFTS, local.get('lift', '')) ? local.get('lift') : 'Cable Lateral Raise';
 let today = local.get('day', '');
@@ -460,10 +450,9 @@ function hint(fill) {
   $('last').textContent = p ? `Last time (${p.date}${p.weight ? `, ${p.weight} lb` : ''}): ${p.reps} ${p.kind === 'reps' ? 'reps' : 'times'}, ${result(p)}.${p.fix ? ` Focus today: ${p.fix.toLowerCase()}.` : ''}` : fromLog(L.name, g);
   if (fill || (!$('weight').value && !typed && !$('weight').matches(':focus'))) { $('weight').value = p?.weight || newest?.sets[0][0] || ''; typed = false; }
 }
-fillTones(); try { speechSynthesis.addEventListener('voiceschanged', fillTones); } catch {}
-$('tone').onfocus = () => { if ($('tone').options.length < 6) fillTones(); };
+$('tone').value = VOICE() === 'woman' ? '' : VOICE();
 const hear1 = () => { const v = $('voice').value; if (v !== 'beep') $('voice').value = 'coach'; say('8. 9. 10. Nice work.'); $('voice').value = v; };
-$('tone').onchange = () => { local.set('tone', $('tone').value); hear1(); }; $('loud').value = local.get('loud', ''); $('loud').onchange = () => { local.set('loud', $('loud').value); hear1(); }; $('hear').onclick = () => { fillTones(); hear1(); };
+$('tone').onchange = () => { local.set('tone', $('tone').value); hear1(); }; $('hear').onclick = hear1;
 for (const id of OPTS) $(id).onchange = () => { if (!$(id).checkValidity()) return $(id).reportValidity(); local.set(id, $(id).value); if (SYNCED.includes(id)) { me1.opts[id] = $(id).value; keepMe('opts/' + id); } if (id === 'pause') rest(0); if (id === 'voice') hush(); hint(); if (['sex', 'age', 'height'].includes(id)) body(); };
 $('tall1').onchange = () => { if (!$('tall1').checkValidity()) return $('tall1').reportValidity(); $('height').value = $('tall1').value; $('height').onchange(); };
 $('kg1').onchange = () => { const x = $('kg1'), n = +x.value; if (!x.checkValidity()) return x.reportValidity(); if (n > 0) mark({ id: `size-${now()}-weight`, kind: 'size', k: 'weight', v: n, side: '', date: now(), up: 0 }); };
@@ -615,14 +604,23 @@ $('todo').onclick = e => { const b = e.target.closest('[data-lift]'); if (b) { i
 const nextLift = () => { const rows = dayOf()?.rows ?? [], i = rows.findIndex(r => r[0] === key); return i < 0 || doneSets(key, now(), 1) < rows[i][1] ? null : [...rows.slice(i + 1), ...rows.slice(0, i)].find(r => doneSets(r[0], now(), 1) < r[1])?.[0]; };
 
 let restEnd = 0, ticking, rung;
+function nextSet() {
+  if (!['done', 'idle'].includes(mode) || document.body.dataset.tab !== 'train' || document.querySelector('dialog[open]') || document.activeElement?.matches('input, select, textarea')) return false;
+  const rows = (days1()[today]?.rows ?? []).map(r => target(r[0]) ?? r), open = r => LIFTS[r[0]]?.kind !== 'log' && doneSets(r[0], now(), 1) < r[1], at = rows.findIndex(r => r[0] === $('lift').value);
+  if (at >= 0 && !open(rows[at])) { const n = rows.slice(at + 1).find(open) ?? rows.find(open); if (!n) return false; choose(n[0]); }
+  film(true); return true;
+}
+let restLock;
 function rest(sec) {
-  clearInterval(ticking); restEnd = Date.now() + sec * 1000; rung = false;
+  clearInterval(ticking); restEnd = Date.now() + sec * 1000; rung = false; let went = false;
+  restLock?.release().catch(() => {}); restLock = null; if (sec) navigator.wakeLock?.request('screen').then(l => { if (Date.now() < restEnd) restLock = l; else l.release(); }).catch(() => {});
   $('rest').hidden = !sec; document.body.classList.toggle('resting', !!sec);
   if (!sec) return;
   const tick = () => {
     const s = Math.ceil((restEnd - Date.now()) / 1000);
     $('left').textContent = s > 0 ? `Rest ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Ready'; $('rest').classList.toggle('over', s <= 0);
     if (s <= 0 && !rung) { rung = true; say('Rest is over'); } else if (s > 0) rung = false;
+    if (s <= 0 && !went && !document.hidden && $('hands').value) { went = true; if (nextSet()) return; }
     if (s < -120) rest(0);
   };
   ticking = setInterval(tick, 250); tick();
@@ -987,11 +985,12 @@ async function openCamera() {
   first.getTracks().forEach(x => x.stop());
   try { return [await get({ deviceId: { exact: d.deviceId } }), 'Use 1x']; } catch { return [await get({ facingMode: 'environment' })]; }
 }
-async function film() {
+async function film(auto) {
   if (LIFTS[$('lift').value].kind === 'log') return $('type').click();
   if (!$('weight').reportValidity()) return;
   reset(); rest(0);
   const me = run, L = tuned(key, gearOf(key));
+  setup.auto = auto === true;
   mode = 'starting'; status('');
   say('Get in position');
   try {
@@ -1040,7 +1039,8 @@ async function film() {
     let r = ready(recent, L, view.width, view.height);
     if (!r.count) side1 = r.ok ? side1 : 0; else if (here || now - (side1 ||= now) > 4500) r = { ok: true, say: 'I see you. From this side I count the reps. For a score I need the better side.' };
     if (r.cut && !$('fov').hidden && $('cam').value !== 'wide') r.say += ' Or tap "Use 0.5x".';
-    show(r.ok ? r.say.length > 12 ? r.say : 'I see you. Hold on.' : r.say);
+    if (setup.auto && !r.ok && now - first > 60000) { reset(); status('I did not see you, so the camera is off. Tap "Film this set".'); return; }
+    show((setup.auto ? `${key}. ` : '') + (r.ok ? r.say.length > 12 ? r.say : 'I see you. Hold on.' : r.say));
     if (!r.ok) { good = 0; if (r.say !== told && now - spoke > 2500 || now - spoke > 7000) { say(r.say); told = r.say; spoke = now; } }
     else if (!good || missTap > now) good = now; else if (now - good > (seen1.length > 1 && !tapAt ? 4000 : 1500)) begin();
   };
